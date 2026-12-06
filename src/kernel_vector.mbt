@@ -32,19 +32,19 @@ fn binary_vector_f64(
   match op {
     Add =>
       apply_vector_f64(
-        a, a_at, b, b_at, out, out_at, vector_len, @v128.f64x2_add,
+        a, a_at, b, b_at, out, out_at, vector_len, @simd.f64x2_add,
       )
     Subtract =>
       apply_vector_f64(
-        a, a_at, b, b_at, out, out_at, vector_len, @v128.f64x2_sub,
+        a, a_at, b, b_at, out, out_at, vector_len, @simd.f64x2_sub,
       )
     Multiply =>
       apply_vector_f64(
-        a, a_at, b, b_at, out, out_at, vector_len, @v128.f64x2_mul,
+        a, a_at, b, b_at, out, out_at, vector_len, @simd.f64x2_mul,
       )
     Divide =>
       apply_vector_f64(
-        a, a_at, b, b_at, out, out_at, vector_len, @v128.f64x2_div,
+        a, a_at, b, b_at, out, out_at, vector_len, @simd.f64x2_div,
       )
     _ => return false
   }
@@ -72,9 +72,9 @@ fn apply_vector_f64(
 ) -> Unit {
   let mut i = 0
   while i < vector_len {
-    let x = @v128.v128_load(a.data, (a_at + i) * 8)
-    let y = @v128.v128_load(b.data, (b_at + i) * 8)
-    @v128.v128_store(out.data, (out_at + i) * 8, combine(x, y))
+    let x = @simd.v128_load(a.data, (a_at + i) * 8)
+    let y = @simd.v128_load(b.data, (b_at + i) * 8)
+    @simd.v128_store(out.data, (out_at + i) * 8, combine(x, y))
     i = i + lanes_f64
   }
 }
@@ -97,19 +97,19 @@ fn binary_vector_f32(
   match op {
     Add =>
       apply_vector_f32(
-        a, a_at, b, b_at, out, out_at, vector_len, @v128.f32x4_add,
+        a, a_at, b, b_at, out, out_at, vector_len, @simd.f32x4_add,
       )
     Subtract =>
       apply_vector_f32(
-        a, a_at, b, b_at, out, out_at, vector_len, @v128.f32x4_sub,
+        a, a_at, b, b_at, out, out_at, vector_len, @simd.f32x4_sub,
       )
     Multiply =>
       apply_vector_f32(
-        a, a_at, b, b_at, out, out_at, vector_len, @v128.f32x4_mul,
+        a, a_at, b, b_at, out, out_at, vector_len, @simd.f32x4_mul,
       )
     Divide =>
       apply_vector_f32(
-        a, a_at, b, b_at, out, out_at, vector_len, @v128.f32x4_div,
+        a, a_at, b, b_at, out, out_at, vector_len, @simd.f32x4_div,
       )
     _ => return false
   }
@@ -137,9 +137,9 @@ fn apply_vector_f32(
 ) -> Unit {
   let mut i = 0
   while i < vector_len {
-    let x = @v128.v128_load(a.data, (a_at + i) * 4)
-    let y = @v128.v128_load(b.data, (b_at + i) * 4)
-    @v128.v128_store(out.data, (out_at + i) * 4, combine(x, y))
+    let x = @simd.v128_load(a.data, (a_at + i) * 4)
+    let y = @simd.v128_load(b.data, (b_at + i) * 4)
+    @simd.v128_store(out.data, (out_at + i) * 4, combine(x, y))
     i = i + lanes_f32
   }
 }
@@ -162,20 +162,20 @@ fn unary_vector_f64(
   match op {
     Negate =>
       while i < vector_len {
-        let x = @v128.v128_load(a.data, (a_at + i) * 8)
-        @v128.v128_store(out.data, (out_at + i) * 8, @v128.f64x2_neg(x))
+        let x = @simd.v128_load(a.data, (a_at + i) * 8)
+        @simd.v128_store(out.data, (out_at + i) * 8, @simd.f64x2_neg(x))
         i = i + lanes_f64
       }
     Absolute =>
       while i < vector_len {
-        let x = @v128.v128_load(a.data, (a_at + i) * 8)
-        @v128.v128_store(out.data, (out_at + i) * 8, @v128.f64x2_abs(x))
+        let x = @simd.v128_load(a.data, (a_at + i) * 8)
+        @simd.v128_store(out.data, (out_at + i) * 8, @simd.f64x2_abs(x))
         i = i + lanes_f64
       }
     Sqrt =>
       while i < vector_len {
-        let x = @v128.v128_load(a.data, (a_at + i) * 8)
-        @v128.v128_store(out.data, (out_at + i) * 8, @v128.f64x2_sqrt(x))
+        let x = @simd.v128_load(a.data, (a_at + i) * 8)
+        @simd.v128_store(out.data, (out_at + i) * 8, @simd.f64x2_sqrt(x))
         i = i + lanes_f64
       }
     _ => return false
@@ -204,20 +204,20 @@ fn unary_vector_f32(
   match op {
     Negate =>
       while i < vector_len {
-        let x = @v128.v128_load(a.data, (a_at + i) * 4)
-        @v128.v128_store(out.data, (out_at + i) * 4, @v128.f32x4_neg(x))
+        let x = @simd.v128_load(a.data, (a_at + i) * 4)
+        @simd.v128_store(out.data, (out_at + i) * 4, @simd.f32x4_neg(x))
         i = i + lanes_f32
       }
     Absolute =>
       while i < vector_len {
-        let x = @v128.v128_load(a.data, (a_at + i) * 4)
-        @v128.v128_store(out.data, (out_at + i) * 4, @v128.f32x4_abs(x))
+        let x = @simd.v128_load(a.data, (a_at + i) * 4)
+        @simd.v128_store(out.data, (out_at + i) * 4, @simd.f32x4_abs(x))
         i = i + lanes_f32
       }
     Sqrt =>
       while i < vector_len {
-        let x = @v128.v128_load(a.data, (a_at + i) * 4)
-        @v128.v128_store(out.data, (out_at + i) * 4, @v128.f32x4_sqrt(x))
+        let x = @simd.v128_load(a.data, (a_at + i) * 4)
+        @simd.v128_store(out.data, (out_at + i) * 4, @simd.f32x4_sqrt(x))
         i = i + lanes_f32
       }
     _ => return false
@@ -241,16 +241,16 @@ fn reduce_sum_f64(
   len : Int32,
 ) -> Double raise VecError {
   let vector_len = len - len % lanes_f64
-  let mut acc = @v128.f64x2_splat(0.0)
+  let mut acc = @simd.f64x2_splat(0.0)
   let mut i = 0
   while i < vector_len {
-    acc = @v128.f64x2_add(acc, @v128.v128_load(a.data, (a_at + i) * 8))
+    acc = @simd.f64x2_add(acc, @simd.v128_load(a.data, (a_at + i) * 8))
     i = i + lanes_f64
   }
-  let mut total = @v128.f64x2_extract_lane(acc, 0)
+  let mut total = @simd.f64x2_extract_lane(acc, 0)
   let mut lane = 1
   while lane < lanes_f64 {
-    total = total + @v128.f64x2_extract_lane(acc, lane)
+    total = total + @simd.f64x2_extract_lane(acc, lane)
     lane = lane + 1
   }
   while i < len {
