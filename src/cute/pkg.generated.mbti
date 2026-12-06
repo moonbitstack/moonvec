@@ -8,9 +8,27 @@ import {
 // Values
 pub fn compact(Array[Int32]) -> Layout
 
+pub fn complement(Layout, cotarget? : Int32) -> Layout
+
+pub fn compose(Layout, Layout) -> Layout raise LayoutError
+
+pub fn left_inv(Layout) -> Array[Int32]
+
+pub fn logical_divide(Layout, Layout) -> Layout raise LayoutError
+
+pub fn logical_product(Layout, Layout) -> Layout raise LayoutError
+
 pub fn mode(size~ : Int32, stride~ : Int32) -> Layout
 
 pub fn product(Layout, Layout) -> Layout
+
+pub fn right_inv(Layout) -> Array[Int32]
+
+pub fn tiled_divide(Layout, Layout) -> Layout raise LayoutError
+
+pub fn tiled_product(Layout, Layout) -> Layout raise LayoutError
+
+pub fn zipped_divide(Layout, Layout) -> (Layout, Layout) raise LayoutError
 
 // Errors
 pub(all) suberror LayoutError {
@@ -22,6 +40,14 @@ pub(all) suberror LayoutError {
 pub fn LayoutError::message(Self) -> String
 
 // Types and methods
+#derive(Eq)
+pub(all) struct Cube {
+  layout : Layout
+  swizzle : Swizzle?
+}
+pub fn Cube::new(Layout, swizzle? : Swizzle?) -> Self
+pub fn Cube::offset(Self, Array[Int32]) -> Int32 raise LayoutError
+
 pub(all) enum Layout {
   Mode(Int32, Int32)
   Tuple(Array[Layout])
@@ -38,6 +64,15 @@ pub fn Layout::to_string(Self) -> String
 pub impl Eq for Layout
 pub impl Show for Layout
 pub impl @debug.Debug for Layout
+
+#derive(Eq)
+pub(all) struct Swizzle {
+  bits : Int32
+  base : Int32
+  shift : Int32
+}
+pub fn Swizzle::apply(Self, Int32) -> Int32
+pub fn Swizzle::new(Int32, Int32, Int32) -> Self
 
 // Type aliases
 

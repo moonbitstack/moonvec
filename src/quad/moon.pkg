@@ -1,0 +1,2 @@
+// Numerical quadrature (trapz, simpson, romberg, Gauss-Legendre, adaptive)
+// and finite-difference differentiation/gradient.

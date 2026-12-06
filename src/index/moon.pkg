@@ -1,0 +1,4 @@
+// Shared in-memory vector search indices (Flat, KDTree, HNSW, IVF-PQ).
+import {
+  "moonbitstack/moonvec/dist",
+}

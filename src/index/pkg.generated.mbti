@@ -1,0 +1,57 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonvec/index"
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Flat {
+  metric : Metric
+  vecs : Array[Array[Double]]
+}
+pub fn Flat::add(Self, Array[Double]) -> Int32
+pub fn Flat::new(metric? : Metric) -> Self
+pub fn Flat::search(Self, ArrayView[Double], Int32) -> Array[(Int32, Double)]
+
+pub struct Hnsw {
+  metric : Metric
+  m : Int32
+  ef_search : Int32
+  vecs : Array[Array[Double]]
+  links : Array[Array[Int32]]
+}
+pub fn Hnsw::add(Self, Array[Double]) -> Int32
+pub fn Hnsw::new(metric? : Metric, m? : Int32, ef_search? : Int32) -> Self
+pub fn Hnsw::search(Self, ArrayView[Double], Int32) -> Array[(Int32, Double)]
+
+pub struct IvfPq {
+  metric : Metric
+  nlist : Int32
+  vecs : Array[Array[Double]]
+  centroids : Array[Array[Double]]
+  lists : Array[Array[Int32]]
+}
+pub fn IvfPq::build(Array[Array[Double]], nlist? : Int32, metric? : Metric) -> Self
+pub fn IvfPq::search(Self, ArrayView[Double], Int32, nprobe? : Int32) -> Array[(Int32, Double)]
+
+type KdNode
+
+pub struct KdTree {
+  metric : Metric
+  vecs : Array[Array[Double]]
+  root : KdNode?
+}
+pub fn KdTree::build(Array[Array[Double]], metric? : Metric) -> Self
+pub fn KdTree::search(Self, ArrayView[Double], Int32) -> Array[(Int32, Double)]
+
+#derive(Eq)
+pub(all) enum Metric {
+  L2
+  Cos
+  Dot
+}
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonvec/dist"
+
+// Values
+pub fn cdist(Array[Array[Double]], Array[Array[Double]], metric? : (ArrayView[Double], ArrayView[Double]) -> Double) -> Array[Array[Double]]
+
+pub fn cos(ArrayView[Double], ArrayView[Double]) -> Double
+
+pub fn dot(ArrayView[Double], ArrayView[Double]) -> Double
+
+pub fn hamming(ArrayView[Int32], ArrayView[Int32]) -> Int32
+
+pub fn jaccard(ArrayView[Bool], ArrayView[Bool]) -> Double
+
+pub fn l1(ArrayView[Double], ArrayView[Double]) -> Double
+
+pub fn l2(ArrayView[Double], ArrayView[Double]) -> Double
+
+pub fn l2_sq(ArrayView[Double], ArrayView[Double]) -> Double
+
+pub fn pdist(Array[Array[Double]], metric? : (ArrayView[Double], ArrayView[Double]) -> Double) -> Array[Double]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

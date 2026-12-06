@@ -328,6 +328,9 @@
 </ul>
 <h2><a href="#pkg-moonvec-cute" style="color:inherit;text-decoration:none">moonvec/cute</a></h2>
 <ul>
+<li><a href="#api-moonvec-cute-Cube">Cube</a></li>
+<li><a href="#api-moonvec-cute-Cube-new">&nbsp;&nbsp;Cube::new</a></li>
+<li><a href="#api-moonvec-cute-Cube-offset">&nbsp;&nbsp;Cube::offset</a></li>
 <li><a href="#api-moonvec-cute-Layout">Layout</a></li>
 <li><a href="#api-moonvec-cute-Layout-coalesce">&nbsp;&nbsp;Layout::coalesce</a></li>
 <li><a href="#api-moonvec-cute-Layout-cosize">&nbsp;&nbsp;Layout::cosize</a></li>
@@ -338,9 +341,21 @@
 <li><a href="#api-moonvec-cute-Layout-size">&nbsp;&nbsp;Layout::size</a></li>
 <li><a href="#api-moonvec-cute-Layout-strides">&nbsp;&nbsp;Layout::strides</a></li>
 <li><a href="#api-moonvec-cute-Layout-to-string">&nbsp;&nbsp;Layout::to_string</a></li>
+<li><a href="#api-moonvec-cute-Swizzle">Swizzle</a></li>
+<li><a href="#api-moonvec-cute-Swizzle-apply">&nbsp;&nbsp;Swizzle::apply</a></li>
+<li><a href="#api-moonvec-cute-Swizzle-new">&nbsp;&nbsp;Swizzle::new</a></li>
 <li><a href="#api-moonvec-cute-compact">compact</a></li>
+<li><a href="#api-moonvec-cute-complement">complement</a></li>
+<li><a href="#api-moonvec-cute-compose">compose</a></li>
+<li><a href="#api-moonvec-cute-left-inv">left_inv</a></li>
+<li><a href="#api-moonvec-cute-logical-divide">logical_divide</a></li>
+<li><a href="#api-moonvec-cute-logical-product">logical_product</a></li>
 <li><a href="#api-moonvec-cute-mode">mode</a></li>
 <li><a href="#api-moonvec-cute-product">product</a></li>
+<li><a href="#api-moonvec-cute-right-inv">right_inv</a></li>
+<li><a href="#api-moonvec-cute-tiled-divide">tiled_divide</a></li>
+<li><a href="#api-moonvec-cute-tiled-product">tiled_product</a></li>
+<li><a href="#api-moonvec-cute-zipped-divide">zipped_divide</a></li>
 <li><a href="#api-moonvec-cute-LayoutError">LayoutError</a></li>
 </ul>
     </aside>
@@ -1705,6 +1720,21 @@
 <p class="pkg-note">A layout is a length and a stride, or a tuple of layouts. It holds no data; it names an offset that an array view can be built on, which is what a tiled kernel needs.</p>
 </header>
 <div class="api-group"><h3>Types</h3>
+<article class="entry" id="api-moonvec-cute-Cube">
+<div class="signature"><span class="kw">pub(all)</span> <span class="kw">struct</span> <span class="nm">Cube</span> {
+  layout : <span class="ty">Layout</span>
+  swizzle : <span class="ty">Swizzle</span>?
+}</div>
+<div class="doc"><p>Hierarchical <code>Cube</code> layout pairing shape-stride <code>Layout</code> with optional <code>Swizzle</code>.</p></div>
+</article>
+<article class="entry" id="api-moonvec-cute-Cube-new">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">Cube::new</span>(<span class="ty">Layout</span>, swizzle? : <span class="ty">Swizzle</span>?) -&gt; <span class="ty">Self</span></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Layout</td><td></td></tr><tr><td>swizzle</td><td>Swizzle?</td><td>optional</td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-cute-Cube-offset">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">Cube::offset</span>(<span class="ty">Self</span>, <span class="ty">Array</span>[<span class="ty">Int32</span>]) -&gt; <span class="ty">Int32</span> <span class="kw">raise</span> <span class="ty">LayoutError</span></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>self</td><td>Self</td><td>the receiver</td></tr><tr><td>—</td><td>Array[Int32]</td><td></td></tr></tbody></table>
+</article>
 <article class="entry" id="api-moonvec-cute-Layout">
 <div class="signature"><span class="kw">pub(all)</span> <span class="kw">enum</span> <span class="nm">Layout</span> {
   <span class="ty">Mode</span>(<span class="ty">Int32</span>, <span class="ty">Int32</span>)
@@ -1752,12 +1782,53 @@
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">Layout::to_string</span>(<span class="ty">Self</span>) -&gt; <span class="ty">String</span></div>
 <div class="doc"><p>The layout in <code>size:stride</code> form, with modes nested in parentheses.</p></div>
 </article>
+<article class="entry" id="api-moonvec-cute-Swizzle">
+<div class="signature"><span class="kw">pub(all)</span> <span class="kw">struct</span> <span class="nm">Swizzle</span> {
+  bits : <span class="ty">Int32</span>
+  base : <span class="ty">Int32</span>
+  shift : <span class="ty">Int32</span>
+}</div>
+<div class="doc"><p>Bit-XOR bank-conflict-free swizzle <code>(bits, base, shift)</code>.</p></div>
+</article>
+<article class="entry" id="api-moonvec-cute-Swizzle-apply">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">Swizzle::apply</span>(<span class="ty">Self</span>, <span class="ty">Int32</span>) -&gt; <span class="ty">Int32</span></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>self</td><td>Self</td><td>the receiver</td></tr><tr><td>—</td><td>Int32</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-cute-Swizzle-new">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">Swizzle::new</span>(<span class="ty">Int32</span>, <span class="ty">Int32</span>, <span class="ty">Int32</span>) -&gt; <span class="ty">Self</span></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Int32</td><td></td></tr><tr><td>—</td><td>Int32</td><td></td></tr><tr><td>—</td><td>Int32</td><td></td></tr></tbody></table>
+</article>
 </div>
 <div class="api-group"><h3>Functions</h3>
 <article class="entry" id="api-moonvec-cute-compact">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">compact</span>(<span class="ty">Array</span>[<span class="ty">Int32</span>]) -&gt; <span class="ty">Layout</span></div>
 <div class="doc"><p>A layout of <code>size</code> elements with no gaps, the usual row-major arrangement.</p></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Int32]</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-cute-complement">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">complement</span>(<span class="ty">Layout</span>, cotarget? : <span class="ty">Int32</span>) -&gt; <span class="ty">Layout</span></div>
+<div class="doc"><p>Complement of layout <code>a</code> within total bound <code>cotarget</code>: produces the missing modes that span the remaining cosize cleanly.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Layout</td><td></td></tr><tr><td>cotarget</td><td>Int32</td><td>optional</td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-cute-compose">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">compose</span>(<span class="ty">Layout</span>, <span class="ty">Layout</span>) -&gt; <span class="ty">Layout</span> <span class="kw">raise</span> <span class="ty">LayoutError</span></div>
+<div class="doc"><p>Compose outer layout <code>a</code> with inner layout <code>b</code> (<code>(a o b)(i) = a(b(i))</code>).</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Layout</td><td></td></tr><tr><td>—</td><td>Layout</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-cute-left-inv">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">left_inv</span>(<span class="ty">Layout</span>) -&gt; <span class="ty">Array</span>[<span class="ty">Int32</span>]</div>
+<div class="doc"><p>Left inverse of <code>a</code>: maps each linear index <code>i</code> to its offset in <code>a</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Layout</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-cute-logical-divide">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">logical_divide</span>(<span class="ty">Layout</span>, <span class="ty">Layout</span>) -&gt; <span class="ty">Layout</span> <span class="kw">raise</span> <span class="ty">LayoutError</span></div>
+<div class="doc"><p>Logical divide <code>(a / b)</code>: splits <code>a</code> into <code>(tile, rest)</code> modes.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Layout</td><td></td></tr><tr><td>—</td><td>Layout</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-cute-logical-product">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">logical_product</span>(<span class="ty">Layout</span>, <span class="ty">Layout</span>) -&gt; <span class="ty">Layout</span> <span class="kw">raise</span> <span class="ty">LayoutError</span></div>
+<div class="doc"><p>Logical product <code>a * b</code>: tiles <code>a</code> over <code>b</code>'s domain.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Layout</td><td></td></tr><tr><td>—</td><td>Layout</td><td></td></tr></tbody></table>
 </article>
 <article class="entry" id="api-moonvec-cute-mode">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">mode</span>(size~ : <span class="ty">Int32</span>, stride~ : <span class="ty">Int32</span>) -&gt; <span class="ty">Layout</span></div>
@@ -1767,6 +1838,26 @@
 <article class="entry" id="api-moonvec-cute-product">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">product</span>(<span class="ty">Layout</span>, <span class="ty">Layout</span>) -&gt; <span class="ty">Layout</span></div>
 <div class="doc"><p>Two layouts side by side, which is how a thread index and a value index combine into one offset.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Layout</td><td></td></tr><tr><td>—</td><td>Layout</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-cute-right-inv">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">right_inv</span>(<span class="ty">Layout</span>) -&gt; <span class="ty">Array</span>[<span class="ty">Int32</span>]</div>
+<div class="doc"><p>Right inverse of <code>a</code>: maps offset <code>k</code> back to linear index in <code>a</code>, or <code>-1</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Layout</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-cute-tiled-divide">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">tiled_divide</span>(<span class="ty">Layout</span>, <span class="ty">Layout</span>) -&gt; <span class="ty">Layout</span> <span class="kw">raise</span> <span class="ty">LayoutError</span></div>
+<div class="doc"><p>Tiled divide: identical to <code>zipped_divide</code>, returning <code>(tile, rest)</code> as a tuple layout.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Layout</td><td></td></tr><tr><td>—</td><td>Layout</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-cute-tiled-product">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">tiled_product</span>(<span class="ty">Layout</span>, <span class="ty">Layout</span>) -&gt; <span class="ty">Layout</span> <span class="kw">raise</span> <span class="ty">LayoutError</span></div>
+<div class="doc"><p>Tiled product: returns <code>(a, tiled_b)</code> layout.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Layout</td><td></td></tr><tr><td>—</td><td>Layout</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-cute-zipped-divide">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">zipped_divide</span>(<span class="ty">Layout</span>, <span class="ty">Layout</span>) -&gt; (<span class="ty">Layout</span>, <span class="ty">Layout</span>) <span class="kw">raise</span> <span class="ty">LayoutError</span></div>
+<div class="doc"><p>Zipped divide: returns <code>(tile_layout, rest_layout)</code> pair.</p></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Layout</td><td></td></tr><tr><td>—</td><td>Layout</td><td></td></tr></tbody></table>
 </article>
 </div>

@@ -340,8 +340,19 @@ The root package `moonbitstack/moonvec`:
 |:--|:--|
 | layout | `Layout` (`Mode`, `Tuple`), `mode`, `compact`, `product` |
 | measuring | `size`, `cosize`, `shape`, `strides`, `offset`, `offset_of_index` |
-| algebra | `coalesce`, `divide` |
+| algebra | `coalesce`, `divide`, `compose`, `complement`, `logical_divide`, `zipped_divide`, `tiled_divide`, `logical_product`, `tiled_product`, `right_inv`, `left_inv`, `Swizzle`, `Cube` |
 | errors | `LayoutError` (`RankMismatch`, `IndexOutOfRange`, `NotDivisible`, `EmptyLayout`), `message` |
+
+Additional subpackages:
+
+| Package | Interface |
+|:--|:--|
+| `moonvec/fft` | `fft`, `ifft`, `rfft`, `irfft`, `fft2`, `ifft2`, `fftfreq`, `rfftfreq` |
+| `moonvec/sparse` | `Coo`, `Csr`, `Csc`, `spmv`, `spmm`, `transpose`, `amd`, `ldlt_solve`, `cg`, `gmres` |
+| `moonvec/interp` | `linear`, `Spline`, `pchip`, `bary`, `bilinear` |
+| `moonvec/quad` | `trapz`, `simpson`, `romberg`, `gauss_leg`, `quad`, `diff`, `grad` |
+| `moonvec/dist` | `dot`, `l2`, `l2_sq`, `l1`, `cos`, `hamming`, `jaccard`, `cdist`, `pdist` |
+| `moonvec/index` | `Metric` (`L2`, `Cos`, `Dot`), `Flat`, `KdTree`, `Hnsw`, `IvfPq` |
 
 ## Rules that surprise people
 

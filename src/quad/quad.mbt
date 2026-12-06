@@ -1,0 +1,144 @@
+// Numerical integration and finite-difference differentiation.
+
+///|
+/// Composite trapezoidal rule over sample points `(xs, ys)`.
+pub fn trapz(xs : ArrayView[Double], ys : ArrayView[Double]) -> Double {
+  let n = xs.length()
+  let mut s = 0.0
+  for i = 0; i < n - 1; i = i + 1 {
+    s += 0.5 * (xs[i + 1] - xs[i]) * (ys[i] + ys[i + 1])
+  }
+  s
+}
+
+///|
+/// Composite Simpson's rule for `f` on `[a, b]` with `n` subintervals (rounded up to even).
+pub fn simpson(
+  f : (Double) -> Double,
+  a : Double,
+  b : Double,
+  n~ : Int32 = 64,
+) -> Double {
+  let m = if n % 2 == 0 { n } else { n + 1 }
+  let h = (b - a) / m.to_double()
+  let mut s = f(a) + f(b)
+  for i = 1; i < m; i = i + 1 {
+    let w = if i % 2 == 0 { 2.0 } else { 4.0 }
+    s += w * f(a + i.to_double() * h)
+  }
+  s * h / 3.0
+}
+
+///|
+/// Romberg integration on `[a, b]` up to `order` Richardson extrapolations.
+pub fn romberg(
+  f : (Double) -> Double,
+  a : Double,
+  b : Double,
+  order~ : Int32 = 6,
+) -> Double {
+  let r = Array::makei(order, fn(_) { Array::make(order, 0.0) })
+  let mut h = b - a
+  r[0][0] = 0.5 * h * (f(a) + f(b))
+  let mut steps = 1
+  for i = 1; i < order; i = i + 1 {
+    h *= 0.5
+    let mut sum = 0.0
+    for k = 1; k <= steps; k = k + 1 {
+      sum += f(a + (2 * k - 1).to_double() * h)
+    }
+    r[i][0] = 0.5 * r[i - 1][0] + h * sum
+    let mut fac = 4.0
+    for j = 1; j <= i; j = j + 1 {
+      r[i][j] = r[i][j - 1] + (r[i][j - 1] - r[i - 1][j - 1]) / (fac - 1.0)
+      fac *= 4.0
+    }
+    steps *= 2
+  }
+  r[order - 1][order - 1]
+}
+
+///|
+/// 5-point Gauss-Legendre quadrature on `[a, b]`.
+pub fn gauss_leg(f : (Double) -> Double, a : Double, b : Double) -> Double {
+  let nodes = [
+    -0.906179845938664, -0.5384693101056831, 0.0, 0.5384693101056831, 0.906179845938664,
+  ]
+  let weights = [
+    0.2369268850561891, 0.4786286704993665, 0.5688888888888889, 0.4786286704993665,
+    0.2369268850561891,
+  ]
+  let mid = 0.5 * (a + b)
+  let half = 0.5 * (b - a)
+  let mut s = 0.0
+  for i = 0; i < 5; i = i + 1 {
+    s += weights[i] * f(mid + half * nodes[i])
+  }
+  half * s
+}
+
+///|
+/// Adaptive Simpson quadrature on `[a, b]` to absolute tolerance `tol`.
+pub fn quad(
+  f : (Double) -> Double,
+  a : Double,
+  b : Double,
+  tol~ : Double = 1.0e-10,
+) -> Double {
+  fn asr(
+    lo : Double,
+    hi : Double,
+    eps : Double,
+    whole : Double,
+    fa : Double,
+    fb : Double,
+    fc : Double,
+    depth : Int32,
+  ) -> Double {
+    let mid = 0.5 * (lo + hi)
+    let lm = 0.5 * (lo + mid)
+    let rm = 0.5 * (mid + hi)
+    let flm = f(lm)
+    let frm = f(rm)
+    let left = (mid - lo) / 6.0 * (fa + 4.0 * flm + fc)
+    let right = (hi - mid) / 6.0 * (fc + 4.0 * frm + fb)
+    let delta = left + right - whole
+    if depth <= 0 || delta.abs() <= 15.0 * eps {
+      return left + right + delta / 15.0
+    }
+    asr(lo, mid, 0.5 * eps, left, fa, fc, flm, depth - 1) +
+    asr(mid, hi, 0.5 * eps, right, fc, fb, frm, depth - 1)
+  }
+
+  let fa = f(a)
+  let fb = f(b)
+  let mid = 0.5 * (a + b)
+  let fc = f(mid)
+  let whole = (b - a) / 6.0 * (fa + 4.0 * fc + fb)
+  asr(a, b, tol, whole, fa, fb, fc, 20)
+}
+
+///|
+/// Central finite-difference derivative of `f` at `x`.
+pub fn diff(f : (Double) -> Double, x : Double, h~ : Double = 1.0e-6) -> Double {
+  (f(x + h) - f(x - h)) / (2.0 * h)
+}
+
+///|
+/// Central finite-difference gradient of scalar field `f` at `x`.
+pub fn grad(
+  f : (ArrayView[Double]) -> Double,
+  x : ArrayView[Double],
+  h~ : Double = 1.0e-6,
+) -> Array[Double] {
+  let p = Array::makei(x.length(), fn(i) { x[i] })
+  Array::makei(x.length(), fn(i) {
+    let orig = p[i]
+    p[i] = orig + h
+    let fp = f(p[:])
+    p[i] = orig - h
+    let fm = f(p[:])
+    p[i] = orig
+    (fp - fm) / (2.0 * h)
+  })
+}

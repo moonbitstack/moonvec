@@ -1,0 +1,31 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonvec/fft"
+
+import {
+  "moonbitstack/moonnum",
+}
+
+// Values
+pub fn fft(Array[@moonnum.Complex]) -> Array[@moonnum.Complex]
+
+pub fn fft2(Array[Array[@moonnum.Complex]]) -> Array[Array[@moonnum.Complex]]
+
+pub fn fftfreq(Int32, d? : Double) -> Array[Double]
+
+pub fn ifft(Array[@moonnum.Complex]) -> Array[@moonnum.Complex]
+
+pub fn ifft2(Array[Array[@moonnum.Complex]]) -> Array[Array[@moonnum.Complex]]
+
+pub fn irfft(Array[@moonnum.Complex], n? : Int32) -> Array[Double]
+
+pub fn rfft(Array[Double]) -> Array[@moonnum.Complex]
+
+pub fn rfftfreq(Int32, d? : Double) -> Array[Double]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

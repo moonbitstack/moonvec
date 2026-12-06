@@ -1,0 +1,25 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonvec/quad"
+
+// Values
+pub fn diff((Double) -> Double, Double, h? : Double) -> Double
+
+pub fn gauss_leg((Double) -> Double, Double, Double) -> Double
+
+pub fn grad((ArrayView[Double]) -> Double, ArrayView[Double], h? : Double) -> Array[Double]
+
+pub fn quad((Double) -> Double, Double, Double, tol? : Double) -> Double
+
+pub fn romberg((Double) -> Double, Double, Double, order? : Int32) -> Double
+
+pub fn simpson((Double) -> Double, Double, Double, n? : Int32) -> Double
+
+pub fn trapz(ArrayView[Double], ArrayView[Double]) -> Double
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

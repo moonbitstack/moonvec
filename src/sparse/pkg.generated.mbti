@@ -1,0 +1,56 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonvec/sparse"
+
+// Values
+pub fn amd(Csr) -> Array[Int32]
+
+pub fn cg(Csr, ArrayView[Double], tol? : Double, max_iter? : Int32) -> Array[Double]
+
+pub fn gmres(Csr, ArrayView[Double], tol? : Double, restart? : Int32, max_iter? : Int32) -> Array[Double]
+
+pub fn ldlt_solve(Csr, ArrayView[Double]) -> Array[Double]
+
+pub fn spmm(Csr, Csr) -> Csr
+
+pub fn spmv(Csr, ArrayView[Double]) -> Array[Double]
+
+pub fn transpose(Csr) -> Csr
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+pub(all) struct Coo {
+  rows : Int32
+  cols : Int32
+  row : Array[Int32]
+  col : Array[Int32]
+  val : Array[Double]
+}
+pub fn Coo::new(Int32, Int32) -> Self
+pub fn Coo::push(Self, Int32, Int32, Double) -> Unit
+pub fn Coo::to_csr(Self) -> Csr
+
+#derive(Eq)
+pub(all) struct Csc {
+  rows : Int32
+  cols : Int32
+  indptr : Array[Int32]
+  indices : Array[Int32]
+  data : Array[Double]
+}
+
+#derive(Eq)
+pub(all) struct Csr {
+  rows : Int32
+  cols : Int32
+  indptr : Array[Int32]
+  indices : Array[Int32]
+  data : Array[Double]
+}
+pub fn Csr::to_csc(Self) -> Csc
+pub fn Csr::to_dense(Self) -> Array[Array[Double]]
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,28 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonvec/interp"
+
+// Values
+pub fn bary(ArrayView[Double], ArrayView[Double], Double) -> Double
+
+pub fn bilinear(ArrayView[Double], ArrayView[Double], Array[Array[Double]], Double, Double) -> Double
+
+pub fn linear(ArrayView[Double], ArrayView[Double], Double) -> Double
+
+pub fn pchip(ArrayView[Double], ArrayView[Double], Double) -> Double
+
+// Errors
+
+// Types and methods
+pub struct Spline {
+  xs : Array[Double]
+  a : Array[Double]
+  b : Array[Double]
+  c : Array[Double]
+  d : Array[Double]
+}
+pub fn Spline::eval(Self, Double) -> Double
+pub fn Spline::new(ArrayView[Double], ArrayView[Double]) -> Self
+
+// Type aliases
+
+// Traits
