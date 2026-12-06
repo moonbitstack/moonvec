@@ -12,6 +12,14 @@ extern "js" fn publish_fit(f : (String) -> String) -> Unit =
   #| (f) => { (globalThis.moonvecDemo ??= {}).fit = f }
 
 ///|
+extern "js" fn publish_fft(f : (String) -> String) -> Unit =
+  #| (f) => { (globalThis.moonvecDemo ??= {}).fft = f }
+
+///|
+extern "js" fn publish_spline(f : (String) -> String) -> Unit =
+  #| (f) => { (globalThis.moonvecDemo ??= {}).spline = f }
+
+///|
 /// `2,3|1 2 3 4 5 6|3|10 20 30` broadcasts the two operands and answers `ok|2,3|11 12 ...`; a shape
 /// that cannot broadcast answers `err|` and the library's own message.
 pub fn broadcast(input : String) -> String {
@@ -177,7 +185,46 @@ fn parse_double(text : StringView) -> Double {
 }
 
 ///|
+/// Compute magnitudes of `rfft` on space-separated real samples.
+pub fn fft_mag(input : String) -> String {
+  let samples = parse_values(input)
+  if samples.is_empty() {
+    return "err|expected space-separated numbers"
+  }
+  let bins = @fft.rfft(samples)
+  let mut body = ""
+  for i in 0..<bins.length() {
+    if i > 0 {
+      body = body + " "
+    }
+    let c = bins[i]
+    let mag = (c.re * c.re + c.im * c.im).sqrt()
+    body = body + @vec.format_real(mag)
+  }
+  "ok|" + body
+}
+
+///|
+/// Evaluate a natural cubic spline at `x` for `xs|ys|x`.
+pub fn spline_eval(input : String) -> String {
+  let parts = input.split("|").collect()
+  if parts.length() != 3 {
+    return "err|expected xs|ys|x"
+  }
+  let xs = parse_values(parts[0])
+  let ys = parse_values(parts[1])
+  if xs.length() < 2 || xs.length() != ys.length() {
+    return "err|xs and ys must have equal length >= 2"
+  }
+  let q = parse_double(parts[2])
+  let sp = @interp.Spline::new(xs, ys)
+  "ok|" + @vec.format_real(sp.eval(q))
+}
+
+///|
 fn main {
   publish_broadcast(broadcast)
   publish_fit(fit)
+  publish_fft(fft_mag)
+  publish_spline(spline_eval)
 }

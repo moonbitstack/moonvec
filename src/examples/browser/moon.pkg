@@ -1,5 +1,7 @@
 import {
   "moonbitstack/moonvec" @vec,
+  "moonbitstack/moonvec/fft",
+  "moonbitstack/moonvec/interp",
   "moonbitstack/moonvec/linalg",
 }
 

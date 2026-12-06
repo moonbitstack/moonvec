@@ -357,10 +357,11 @@
       <div class="band-head">
         <div>
           <p class="section-index">[4] — Surface</p>
-          <h2>Three packages, one vocabulary.</h2>
+          <h2>Nine packages, one vocabulary.</h2>
         </div>
-        <p>Arrays and elementwise work in the root package; factorisations and solvers beside it;
-          layout algebra for tiling in a third.</p>
+        <p>Arrays and elementwise work in the root package; factorisations, layout algebra, FFT,
+          sparse solvers, interpolation, quadrature, distances, and nearest-neighbour indices beside
+          it.</p>
       </div>
 
       <div class="packages">
@@ -383,9 +384,54 @@
         <article class="package">
           <span class="path">moonbitstack/moonvec/cute</span>
           <p>Layouts as nested modes: a length and a stride, composed into tuples. Coalesce adjacent
-            modes, divide one into a tile and its index, and hand the offset to an array view.</p>
+            modes, divide or multiply tiles, swizzle shared memory, and map 3D cubes.</p>
           <ul>
-            <li>compact</li><li>mode</li><li>coalesce</li><li>divide</li><li>product</li><li>offset</li>
+            <li>compact</li><li>compose</li><li>complement</li><li>logical_divide</li><li>Swizzle</li><li>Cube</li>
+          </ul>
+        </article>
+        <article class="package">
+          <span class="path">moonbitstack/moonvec/fft</span>
+          <p>Fast Fourier transforms in 1D and 2D for complex and real signals, with frequency bins.</p>
+          <ul>
+            <li>fft</li><li>ifft</li><li>rfft</li><li>irfft</li><li>fft2</li><li>fftfreq</li>
+          </ul>
+        </article>
+        <article class="package">
+          <span class="path">moonbitstack/moonvec/sparse</span>
+          <p>COO, CSR, and CSC sparse matrices, SpMV/SpMM, AMD reordering, LDLᵀ, CG, and GMRES.</p>
+          <ul>
+            <li>Coo</li><li>Csr</li><li>Csc</li><li>spmv</li><li>amd</li><li>ldlt_solve</li><li>cg</li><li>gmres</li>
+          </ul>
+        </article>
+        <article class="package">
+          <span class="path">moonbitstack/moonvec/interp</span>
+          <p>Piecewise linear, natural cubic spline, PCHIP monotone, barycentric Lagrange, and bilinear
+            interpolation.</p>
+          <ul>
+            <li>linear</li><li>Spline</li><li>pchip</li><li>bary</li><li>bilinear</li>
+          </ul>
+        </article>
+        <article class="package">
+          <span class="path">moonbitstack/moonvec/quad</span>
+          <p>Trapezoidal, Simpson, Romberg, Gauss-Legendre, adaptive quadrature, and finite-difference
+            gradients.</p>
+          <ul>
+            <li>trapz</li><li>simpson</li><li>romberg</li><li>gauss_leg</li><li>quad</li><li>grad</li>
+          </ul>
+        </article>
+        <article class="package">
+          <span class="path">moonbitstack/moonvec/dist</span>
+          <p>Dot, L1/L2, cosine, Hamming, Jaccard distances, and pairwise matrices <code>cdist</code>
+            and <code>pdist</code>.</p>
+          <ul>
+            <li>l2</li><li>cos</li><li>hamming</li><li>jaccard</li><li>cdist</li><li>pdist</li>
+          </ul>
+        </article>
+        <article class="package">
+          <span class="path">moonbitstack/moonvec/index</span>
+          <p>In-memory exact and approximate nearest-neighbour search over vectors.</p>
+          <ul>
+            <li>Flat</li><li>KdTree</li><li>Hnsw</li><li>IvfPq</li>
           </ul>
         </article>
       </div>
@@ -396,8 +442,8 @@
     <div class="wrap">
       <div class="numbers">
         <div class="number"><b><!--gen:dtypes-->14<!--/gen--></b><span>dtypes</span></div>
-        <div class="number"><b><!--gen:public-->279<!--/gen--></b><span>public items</span></div>
-        <div class="number"><b>3</b><span>packages</span></div>
+        <div class="number"><b><!--gen:public-->340<!--/gen--></b><span>public items</span></div>
+        <div class="number"><b>9</b><span>packages</span></div>
         <div class="number"><b>4</b><span>build targets</span></div>
       </div>
     </div>

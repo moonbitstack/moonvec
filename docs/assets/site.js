@@ -778,4 +778,21 @@
       });
     }
   }
+  const fftInput = document.getElementById("fft-samples");
+  const splineInput = document.getElementById("spline-x");
+  const fftOut = document.getElementById("fft-out");
+  const splineOut = document.getElementById("spline-out");
+  if (fftInput && splineInput && fftOut && splineOut) {
+    const updateSignal = () => {
+      const demo = window.moonvecDemo;
+      if (!demo || !demo.fft || !demo.spline) return;
+      const f = demo.fft(fftInput.value);
+      fftOut.textContent = f.startsWith("ok|") ? f.slice(3) : f.slice(4);
+      const s = demo.spline(`0 1 2|0 1 4|${splineInput.value}`);
+      splineOut.textContent = s.startsWith("ok|") ? s.slice(3) : s.slice(4);
+    };
+    fftInput.addEventListener("input", updateSignal);
+    splineInput.addEventListener("input", updateSignal);
+    updateSignal();
+  }
 })();

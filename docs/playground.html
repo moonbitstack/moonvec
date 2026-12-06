@@ -190,10 +190,36 @@
       </div>
     </section>
 
+    <section class="demo">
+      <div class="demo-head">
+        <div>
+          <h2>Spectrum &amp; spline</h2>
+          <p>Compute real FFT magnitudes (<code>rfft</code>) and evaluate a natural cubic spline
+            (<code>Spline</code>) directly through the compiled library.</p>
+        </div>
+        <span class="demo-tag">fft · interp</span>
+      </div>
+      <div class="demo-body">
+        <div class="fit-layout">
+          <div>
+            <label for="fft-samples">Samples (space-separated)</label>
+            <input id="fft-samples" type="text" value="1 0 -1 0 1 0 -1 0" style="width:100%;margin:.4rem 0 .8rem">
+            <label for="spline-x">Spline query x on (0,1,2) → (0,1,4)</label>
+            <input id="spline-x" type="text" value="1.5" style="width:100%;margin:.4rem 0">
+          </div>
+          <div class="fit-readout">
+            <dl>
+              <dt>|rfft| bins</dt><dd id="fft-out">—</dd>
+              <dt>Spline(x)</dt><dd id="spline-out">—</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div class="note"><strong>What is compiled.</strong> The page loads one script built from
-      <code>src/examples/browser/</code>, a package that imports this library and exposes two
-      functions: one broadcasts a pair of shapes, the other fits a line. The drawing code knows
-      nothing about arrays.</div>
+      <code>src/examples/browser/</code>, a package that imports this library and exposes the
+      browser demo functions. The drawing code knows nothing about arrays.</div>
   </div>
 </main>
 

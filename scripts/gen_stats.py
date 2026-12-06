@@ -16,6 +16,12 @@ MBTI = [
     ROOT / "src" / "pkg.generated.mbti",
     ROOT / "src" / "linalg" / "pkg.generated.mbti",
     ROOT / "src" / "cute" / "pkg.generated.mbti",
+    ROOT / "src" / "fft" / "pkg.generated.mbti",
+    ROOT / "src" / "sparse" / "pkg.generated.mbti",
+    ROOT / "src" / "interp" / "pkg.generated.mbti",
+    ROOT / "src" / "quad" / "pkg.generated.mbti",
+    ROOT / "src" / "dist" / "pkg.generated.mbti",
+    ROOT / "src" / "index" / "pkg.generated.mbti",
 ]
 
 

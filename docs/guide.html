@@ -340,9 +340,74 @@ array([4.0, 5.0, 6.0, 7.0], dtype=float64)</pre>
           tile index, so <code>tile</code> is the shape of one block and <code>tiles</code> is the shape
           of the grid of blocks. The view reads four elements starting at offset 4 without owning
           them.</p>
+      </section>
+
+      <section class="step" id="fft-sparse">
+        <p class="section-index">[8]</p>
+        <h2>Frequency transforms and sparse systems</h2>
+        <p><code>moonvec/fft</code> provides 1D and 2D FFTs (<code>rfft</code>, <code>fft</code>,
+          <code>ifft</code>, <code>fft2</code>). <code>moonvec/sparse</code> builds COO, CSR, and CSC
+          matrices and solves symmetric or general linear systems with <code>ldlt_solve</code>,
+          <code>cg</code>, and <code>gmres</code>.</p>
+        <div class="figure-stack">
+          <figure class="code-figure">
+            <div class="code-head"><span class="code-title">moonbit</span><button class="copy" type="button">Copy</button></div>
+            <pre data-lang="mbt"><code>let spec = @fft.rfft([1.0, 0.0, -1.0, 0.0])
+println(spec.length())
+let coo = @sparse.Coo::new(2, 2)
+coo.push(0, 0, 4.0)
+coo.push(0, 1, 1.0)
+coo.push(1, 0, 1.0)
+coo.push(1, 1, 3.0)
+let x_sp = @sparse.cg(coo.to_csr(), [1.0, 2.0])
+println(x_sp)</code></pre>
+          </figure>
+          <pre class="output scroller"><span class="label">output</span>3
+[0.09090909090909091, 0.6363636363636364]</pre>
+        </div>
+      </section>
+
+      <section class="step" id="interp-quad">
+        <p class="section-index">[9]</p>
+        <h2>Interpolation, quadrature, and gradients</h2>
+        <p><code>moonvec/interp</code> fits piecewise linear, natural cubic splines (<code>Spline</code>),
+          monotone PCHIP, barycentric, and bilinear surfaces. <code>moonvec/quad</code> integrates with
+          trapezoidal, Simpson, Romberg, Gauss-Legendre, and adaptive <code>quad</code>.</p>
+        <div class="figure-stack">
+          <figure class="code-figure">
+            <div class="code-head"><span class="code-title">moonbit</span><button class="copy" type="button">Copy</button></div>
+            <pre data-lang="mbt"><code>let sp = @interp.Spline::new([0.0, 1.0, 2.0], [0.0, 1.0, 4.0])
+let area = @quad.quad(fn(t) { t * t }, 0.0, 1.0)
+println(sp.eval(1.5))
+println(area)</code></pre>
+          </figure>
+          <pre class="output scroller"><span class="label">output</span>2.25
+0.3333333333333333</pre>
+        </div>
+      </section>
+
+      <section class="step" id="dist-index">
+        <p class="section-index">[10]</p>
+        <h2>Distances and nearest-neighbour search</h2>
+        <p><code>moonvec/dist</code> computes norms, cosine similarity, and pairwise matrices
+          (<code>cdist</code>, <code>pdist</code>). <code>moonvec/index</code> builds exact and
+          approximate vector indices (<code>Flat</code>, <code>KdTree</code>, <code>Hnsw</code>,
+          <code>IvfPq</code>).</p>
+        <div class="figure-stack">
+          <figure class="code-figure">
+            <div class="code-head"><span class="code-title">moonbit</span><button class="copy" type="button">Copy</button></div>
+            <pre data-lang="mbt"><code>let hnsw = @index.Hnsw::new()
+let _ = hnsw.add([0.0, 0.0])
+let _ = hnsw.add([1.0, 0.0])
+let hits = hnsw.search([0.9, 0.1], 1)
+println(hits[0].0)</code></pre>
+          </figure>
+          <pre class="output scroller"><span class="label">output</span>1</pre>
+        </div>
         <div class="note"><strong>Where to go next.</strong> The <a href="api.html">API reference</a>
           lists every public item with its signature. The <a href="playground.html">playground</a>
-          runs the compiled library in the browser: broadcasting and a least-squares fit.</div>
+          runs the compiled library in the browser: broadcasting, least-squares fitting, FFT, and
+          spline interpolation.</div>
       </section>
 
     </div>
