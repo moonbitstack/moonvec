@@ -11,7 +11,7 @@ let print_edge : Int32 = 3
 
 ///|
 /// The array laid out one row per line, with the dtype after the values.
-pub fn NDArray::to_string(self : NDArray) -> String raise VecError {
+pub fn NDArray::to_string(self : NDArray) -> String raise Refused {
   let mut text = "array("
   text = text + render(self)
   text = text + ", dtype=" + self.dtype().name() + ")"
@@ -19,7 +19,7 @@ pub fn NDArray::to_string(self : NDArray) -> String raise VecError {
 }
 
 ///|
-fn render(array : NDArray) -> String raise VecError {
+fn render(array : NDArray) -> String raise Refused {
   let elide = array.size() > print_limit
   render_at(array, 0, array.offset(), "", elide)
 }
@@ -32,7 +32,7 @@ fn render_at(
   offset : Int32,
   indent : String,
   elide : Bool,
-) -> String raise VecError {
+) -> String raise Refused {
   let ndim = array.ndim()
   if ndim == 0 {
     return array.buffer.read(offset).to_string()

@@ -30,10 +30,39 @@ PACKAGES = [
         "symmetric eigenvalues, least squares, norms, matrix powers and Kronecker products.",
     ),
     (
-        "moonvec/cute",
-        "src/cute",
-        "A layout is a length and a stride, or a tuple of layouts. It holds no data; it names an offset "
-        "that an array view can be built on, which is what a tiled kernel needs.",
+        "moonvec/ragged",
+        "src/ragged",
+        "Variable-length nested offset arrays backed by flat NDArray buffers with zero-copy row slicing.",
+    ),
+    (
+        "moonvec/fft",
+        "src/fft",
+        "1D/2D complex and real Fast Fourier Transforms and sample frequency grids.",
+    ),
+    (
+        "moonvec/sparse",
+        "src/sparse",
+        "COO/CSR/CSC sparse matrices, 5 fill-reducing orderings, symbolic/numeric direct solves (Spd, Sqd, Sid, Lu), iterative solvers, and F128 refinement.",
+    ),
+    (
+        "moonvec/interp",
+        "src/interp",
+        "Linear, cubic spline, PCHIP, barycentric, bilinear, arbitrary-degree B-spline, and Chebyshev interpolation.",
+    ),
+    (
+        "moonvec/quad",
+        "src/quad",
+        "Trapezoidal, Simpson, Romberg, Gauss-Legendre, adaptive quadrature, and finite differences.",
+    ),
+    (
+        "moonvec/dist",
+        "src/dist",
+        "Vector distance/similarity metrics and pairwise cdist/pdist.",
+    ),
+    (
+        "moonvec/index",
+        "src/index",
+        "In-memory exact and approximate nearest-neighbour vector search (Flat, KdTree, Hnsw, IvfPq).",
     ),
 ]
 

@@ -33,7 +33,7 @@ fn main raise {
   println("positive parts " + clipped.to_string())
 
   // A shape that cannot broadcast is refused with the two shapes in the message.
-  let mismatch : Result[@vec.NDArray, @vec.VecError] = Ok(
+  let mismatch : Result[@vec.NDArray, @vec.Refused] = Ok(
     @vec.add(@vec.zeros([2, 3]), @vec.zeros([4])),
   ) catch {
     error => Err(error)

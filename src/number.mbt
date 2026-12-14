@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
+pub using @moonnum {type Complex, type Complex32}
+
+///|
 /// One element of an array, widened to the type that holds its whole range.
 ///
 /// The variants name the class the value belongs to rather than one variant per dtype: reading an
@@ -62,10 +65,10 @@ pub fn Number::to_bool(self : Number) -> Bool {
 /// The value as a complex number, with a zero imaginary part.
 pub fn Number::to_complex(self : Number) -> Complex {
   match self {
-    Boolean(b) => { re: if b { 1.0 } else { 0.0 }, im: 0.0, }
-    Signed(v) => { re: v.to_double(), im: 0.0, }
-    Unsigned(v) => { re: v.to_double(), im: 0.0, }
-    Real(v) => { re: v, im: 0.0, }
+    Boolean(b) => Complex::new(if b { 1.0 } else { 0.0 }, 0.0)
+    Signed(v) => Complex::new(v.to_double(), 0.0)
+    Unsigned(v) => Complex::new(v.to_double(), 0.0)
+    Real(v) => Complex::new(v, 0.0)
     Complex(v) => v
   }
 }
@@ -96,25 +99,23 @@ pub fn Number::cast(self : Number, dtype : DType) -> Number {
     U16 => Unsigned(wrap_uint64(self.to_int64(), 16))
     U32 => Unsigned(wrap_uint64(self.to_int64(), 32))
     U64 => Unsigned(self.to_int64().reinterpret_as_uint64())
-    F16 => Real(round_to_half(self.to_double()).to_double())
+    F16 => Real(@fp.F16::of_f64(self.to_double()).to_f64())
+    Bf16 => Real(@fp.Bf16::of_f64(self.to_double()).to_f64())
+    F8E4M3 => Real(@fp.F8E4M3::of_f64(self.to_double()).to_f64())
+    F8E5M2 => Real(@fp.F8E5M2::of_f64(self.to_double()).to_f64())
     F32 => Real(Float::from_double(self.to_double()).to_double())
     F64 => Real(self.to_double())
     C64 => {
       let c = self.to_complex()
-      Complex({
-        re: Float::from_double(c.re).to_double(),
-        im: Float::from_double(c.im).to_double(),
-      })
+      Complex(
+        Complex::new(
+          Float::from_double(c.re).to_double(),
+          Float::from_double(c.im).to_double(),
+        ),
+      )
     }
     C128 => Complex(self.to_complex())
   }
-}
-
-///|
-/// The double nearest to the value a half precision float holds, so that a value read back equals
-/// what was written.
-fn round_to_half(value : Double) -> Float {
-  @moonmath.Half::from_float(Float::from_double(value)).to_float()
 }
 
 ///|
@@ -238,7 +239,7 @@ pub impl Show for Number with fn to_string(self) {
     Signed(v) => v.to_string()
     Unsigned(v) => v.to_string()
     Real(v) => format_real(v)
-    Complex(v) => v.to_repr_string()
+    Complex(v) => c_to_repr_string(v)
   }
 }
 

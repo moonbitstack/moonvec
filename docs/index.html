@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Numerical MoonBit Library — moonvec</title>
 <meta name="moonbit-imports" content='"moonbitstack/moonvec" @moonvec'>
-<meta name="description" content="N-dimensional arrays for MoonBit: fourteen dtypes, broadcasting, universal functions, reductions, matrix products and dense linear algebra.">
+<meta name="description" content="N-dimensional arrays for MoonBit: seventeen dtypes, broadcasting, universal functions, reductions, matrix products and dense linear algebra.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,7 +99,7 @@
           <span class="cmd">moon add moonbitstack/moonvec</span>
           <button class="copy" type="button">Copy</button>
         </div>
-        <p class="hero-note">Fourteen dtypes · wasm, wasm-gc, js and native · Apache-2.0</p>
+        <p class="hero-note">Seventeen dtypes · wasm, wasm-gc, js and native · Apache-2.0</p>
       </div>
 
       <div class="panel" data-sheen aria-label="A live array produced by the library">
@@ -162,9 +162,11 @@
             <path d="M13 21v-5M20 21v-5M27 21v-5" stroke-linecap="round"></path>
           </svg>
           <span class="card-index">03</span>
-          <h3>A kernel seam, not a monoculture</h3>
-          <p>Elementwise work goes through four methods over flat runs with explicit steps. The CPU
-            implementation has a scalar path and a vector path; another backend is four methods away.</p>
+          <h3>Seventeen dtypes, zero-copy views</h3>
+          <p>Covers booleans, signed/unsigned integers, <code>F16</code>, <code>Bf16</code>,
+            <code>F8E4M3</code>, <code>F8E5M2</code>, <code>F32</code>, <code>F64</code>, and
+            complex, with zero-copy <code>BytesView</code>/<code>MutByteSlice</code> interop and
+            internal <code>v128</code> SIMD dispatch.</p>
         </article>
       </div>
     </div>
@@ -367,7 +369,7 @@
       <div class="packages">
         <article class="package">
           <span class="path">moonbitstack/moonvec</span>
-          <p>The array, fourteen dtypes, broadcasting, universal functions, eleven reductions with
+          <p>The array, seventeen dtypes, broadcasting, universal functions, eleven reductions with
             <code>axis</code> and <code>keepdims</code>, slicing, joining, sorting, matrix products.</p>
           <ul>
             <li>from_doubles</li><li>slice</li><li>add</li><li>sqrt</li><li>sum</li><li>matmul</li><li>argsort</li>
@@ -382,11 +384,11 @@
           </ul>
         </article>
         <article class="package">
-          <span class="path">moonbitstack/moonvec/cute</span>
-          <p>Layouts as nested modes: a length and a stride, composed into tuples. Coalesce adjacent
-            modes, divide or multiply tiles, swizzle shared memory, and map 3D cubes.</p>
+          <span class="path">moonbitstack/moonvec/ragged</span>
+          <p>Awkward-style variable-length nested arrays backed by monotonic offsets and a flat
+            <code>NDArray</code> with zero-copy row slicing.</p>
           <ul>
-            <li>compact</li><li>compose</li><li>complement</li><li>logical_divide</li><li>Swizzle</li><li>Cube</li>
+            <li>Ragged</li><li>NestedRagged</li><li>row</li><li>slice_rows</li><li>row_sums</li><li>to_padded</li>
           </ul>
         </article>
         <article class="package">
@@ -441,8 +443,8 @@
   <section class="band alt">
     <div class="wrap">
       <div class="numbers">
-        <div class="number"><b><!--gen:dtypes-->14<!--/gen--></b><span>dtypes</span></div>
-        <div class="number"><b><!--gen:public-->340<!--/gen--></b><span>public items</span></div>
+        <div class="number"><b><!--gen:dtypes-->17<!--/gen--></b><span>dtypes</span></div>
+        <div class="number"><b><!--gen:public-->367<!--/gen--></b><span>public items</span></div>
         <div class="number"><b>9</b><span>packages</span></div>
         <div class="number"><b>4</b><span>build targets</span></div>
       </div>

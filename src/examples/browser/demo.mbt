@@ -23,7 +23,7 @@ extern "js" fn publish_spline(f : (String) -> String) -> Unit =
 /// `2,3|1 2 3 4 5 6|3|10 20 30` broadcasts the two operands and answers `ok|2,3|11 12 ...`; a shape
 /// that cannot broadcast answers `err|` and the library's own message.
 pub fn broadcast(input : String) -> String {
-  let outcome : Result[String, @vec.VecError] = Ok(run_broadcast(input)) catch {
+  let outcome : Result[String, @vec.Refused] = Ok(run_broadcast(input)) catch {
     error => Err(error)
   }
   match outcome {
@@ -33,7 +33,7 @@ pub fn broadcast(input : String) -> String {
 }
 
 ///|
-fn run_broadcast(input : String) -> String raise @vec.VecError {
+fn run_broadcast(input : String) -> String raise @vec.Refused {
   let parts = input.split("|").collect()
   if parts.length() != 4 {
     raise @vec.Domain(message="expected shape, values, shape, values")
@@ -63,7 +63,7 @@ fn run_broadcast(input : String) -> String raise @vec.VecError {
 ///|
 /// `1,2;2,3.4;3,5.9` fits a line by least squares and answers `ok|slope|intercept|residual`.
 pub fn fit(input : String) -> String {
-  let outcome : Result[String, @vec.VecError] = Ok(run_fit(input)) catch {
+  let outcome : Result[String, @vec.Refused] = Ok(run_fit(input)) catch {
     error => Err(error)
   }
   match outcome {
@@ -73,7 +73,7 @@ pub fn fit(input : String) -> String {
 }
 
 ///|
-fn run_fit(input : String) -> String raise @vec.VecError {
+fn run_fit(input : String) -> String raise @vec.Refused {
   let points = input.split(";").collect()
   if points.length() < 2 {
     raise @vec.Domain(message="a line needs at least two points")

@@ -1,0 +1,46 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonvec/ragged"
+
+import {
+  "moonbitstack/moonvec",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct NestedRagged {
+  levels : Array[Array[Int32]]
+  values : @moonvec.NDArray
+}
+pub fn NestedRagged::depth(Self) -> Int32
+pub fn NestedRagged::flatten_all(Self) -> @moonvec.NDArray
+pub fn NestedRagged::flatten_one(Self) -> Self raise @moonvec.Refused
+pub fn NestedRagged::level_offsets(Self, Int32) -> Array[Int32] raise @moonvec.Refused
+pub fn NestedRagged::new(Array[Array[Int32]], @moonvec.NDArray) -> Self raise @moonvec.Refused
+pub fn NestedRagged::outer_len(Self) -> Int32
+pub fn NestedRagged::to_ragged(Self) -> Ragged raise @moonvec.Refused
+
+pub struct Ragged {
+  offsets : Array[Int32]
+  values : @moonvec.NDArray
+}
+pub fn Ragged::from_lengths(Array[Int32], @moonvec.NDArray) -> Self raise @moonvec.Refused
+pub fn Ragged::from_offsets(Array[Int32], @moonvec.NDArray) -> Self raise @moonvec.Refused
+pub fn Ragged::from_rows(Array[Array[Double]], dtype? : @moonvec.DType) -> Self raise @moonvec.Refused
+pub fn Ragged::lengths(Self) -> Array[Int32]
+pub fn Ragged::map_values(Self, (@moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.Refused) -> Self raise @moonvec.Refused
+pub fn Ragged::num_rows(Self) -> Int32
+pub fn Ragged::offsets(Self) -> Array[Int32]
+pub fn Ragged::row(Self, Int32) -> @moonvec.NDArray raise @moonvec.Refused
+pub fn Ragged::row_means(Self) -> @moonvec.NDArray raise @moonvec.Refused
+pub fn Ragged::row_sums(Self) -> @moonvec.NDArray raise @moonvec.Refused
+pub fn Ragged::slice_rows(Self, Int32, Int32) -> Self raise @moonvec.Refused
+pub fn Ragged::to_padded(Self, fill? : Double) -> @moonvec.NDArray raise @moonvec.Refused
+pub fn Ragged::total_len(Self) -> Int32
+pub fn Ragged::values(Self) -> @moonvec.NDArray
+
+// Type aliases
+
+// Traits

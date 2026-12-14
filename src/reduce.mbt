@@ -28,9 +28,8 @@ pub fn sum(
   a : NDArray,
   axis? : Int32,
   keepdims~ : Bool = false,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  reduce(a, Sum, axis?, keepdims, pick_kernel(kernel))
+) -> NDArray raise Refused {
+  reduce(a, Sum, axis?, keepdims)
 }
 
 ///|
@@ -39,9 +38,8 @@ pub fn prod(
   a : NDArray,
   axis? : Int32,
   keepdims~ : Bool = false,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  reduce(a, Product, axis?, keepdims, pick_kernel(kernel))
+) -> NDArray raise Refused {
+  reduce(a, Product, axis?, keepdims)
 }
 
 ///|
@@ -50,9 +48,8 @@ pub fn min(
   a : NDArray,
   axis? : Int32,
   keepdims~ : Bool = false,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  reduce(a, Minimum, axis?, keepdims, pick_kernel(kernel))
+) -> NDArray raise Refused {
+  reduce(a, Minimum, axis?, keepdims)
 }
 
 ///|
@@ -61,9 +58,8 @@ pub fn max(
   a : NDArray,
   axis? : Int32,
   keepdims~ : Bool = false,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  reduce(a, Maximum, axis?, keepdims, pick_kernel(kernel))
+) -> NDArray raise Refused {
+  reduce(a, Maximum, axis?, keepdims)
 }
 
 ///|
@@ -72,9 +68,8 @@ pub fn any(
   a : NDArray,
   axis? : Int32,
   keepdims~ : Bool = false,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  reduce(a, Any, axis?, keepdims, pick_kernel(kernel))
+) -> NDArray raise Refused {
+  reduce(a, Any, axis?, keepdims)
 }
 
 ///|
@@ -83,9 +78,8 @@ pub fn all(
   a : NDArray,
   axis? : Int32,
   keepdims~ : Bool = false,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  reduce(a, All, axis?, keepdims, pick_kernel(kernel))
+) -> NDArray raise Refused {
+  reduce(a, All, axis?, keepdims)
 }
 
 ///|
@@ -95,14 +89,13 @@ pub fn mean(
   a : NDArray,
   axis? : Int32,
   keepdims~ : Bool = false,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  let totals = sum(a, axis?, keepdims~, kernel?)
+) -> NDArray raise Refused {
+  let totals = sum(a, axis?, keepdims~)
   let count = count_along(a, axis)
   let dtype = if totals.dtype().is_exact() { F64 } else { totals.dtype() }
   let out = alloc(totals.shape(), dtype)
   let mut at = 0
-  for_each_offset(totals, fn(offset) raise VecError {
+  for_each_offset(totals, fn(offset) raise Refused {
     out.buffer.write(
       at,
       Real(totals.buffer.read(offset).to_double() / count.to_double()),
@@ -120,18 +113,17 @@ pub fn variance(
   axis? : Int32,
   ddof~ : Int32 = 0,
   keepdims~ : Bool = false,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let count = count_along(a, axis)
   if count - ddof <= 0 {
     raise Domain(
       message="variance needs more values than the degrees of freedom removed",
     )
   }
-  let average = mean(a, axis?, keepdims=true, kernel?)
-  let spread = subtract(a, average, kernel?)
-  let squared = multiply(spread, spread, kernel?)
-  let totals = sum(squared, axis?, keepdims=true, kernel?)
+  let average = mean(a, axis?, keepdims=true)
+  let spread = subtract(a, average)
+  let squared = multiply(spread, spread)
+  let totals = sum(squared, axis?, keepdims=true)
   let dtype = if totals.dtype().is_exact() { F64 } else { totals.dtype() }
   let values = totals.to_numbers()
   let out = alloc(reduced_shape(a, axis, keepdims), dtype)
@@ -151,9 +143,8 @@ pub fn std(
   axis? : Int32,
   ddof~ : Int32 = 0,
   keepdims~ : Bool = false,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  let spread = variance(a, axis?, ddof~, keepdims~, kernel?)
+) -> NDArray raise Refused {
+  let spread = variance(a, axis?, ddof~, keepdims~)
   let values = spread.to_numbers()
   let out = alloc(spread.shape(), spread.dtype())
   for i in 0..<values.length() {
@@ -168,7 +159,7 @@ pub fn argmin(
   a : NDArray,
   axis? : Int32,
   keepdims~ : Bool = false,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   arg_reduce(a, axis?, keepdims, false)
 }
 
@@ -178,7 +169,7 @@ pub fn argmax(
   a : NDArray,
   axis? : Int32,
   keepdims~ : Bool = false,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   arg_reduce(a, axis?, keepdims, true)
 }
 
@@ -189,7 +180,7 @@ fn reduced_shape(
   a : NDArray,
   axis : Int32?,
   keepdims : Bool,
-) -> Array[Int32] raise VecError {
+) -> Array[Int32] raise Refused {
   match axis {
     None => if keepdims { Array::make(a.ndim(), 1) } else { [] }
     Some(axis) => {
@@ -207,7 +198,7 @@ fn reduced_shape(
 
 ///|
 /// How many elements a reduction along `axis` folds; the whole array when `axis` is absent.
-fn count_along(a : NDArray, axis : Int32?) -> Int32 raise VecError {
+fn count_along(a : NDArray, axis : Int32?) -> Int32 raise Refused {
   match axis {
     None => a.size()
     Some(axis) => a.shape()[check_axis(a, axis)]
@@ -222,8 +213,7 @@ fn reduce(
   op : ReduceOp,
   axis? : Int32,
   keepdims : Bool,
-  kernel : &Kernel,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let dtype = reduction_dtype(a.dtype(), op)
   let identity = reduce_identity(op, a.dtype())
   match axis {
@@ -232,8 +222,8 @@ fn reduce(
       let plan = plan_loop(a.shape(), [contiguous_strides(a.shape())], [
         a.offset(),
       ])
-      plan.run(fn(bases, len) raise VecError {
-        total = kernel.reduce(
+      plan.run(fn(bases, len) raise Refused {
+        total = exec_reduce(
           op,
           dtype,
           a.buffer,
@@ -266,8 +256,8 @@ fn reduce(
       }
       let out = alloc(out_shape, dtype)
       let mut at = 0
-      for_each_outer(a, position, fn(base, index) raise VecError {
-        let value = kernel.reduce(
+      for_each_outer(a, position, fn(base, index) raise Refused {
+        let value = exec_reduce(
           op,
           dtype,
           a.buffer,
@@ -291,7 +281,7 @@ fn arg_reduce(
   axis? : Int32,
   keepdims : Bool,
   largest : Bool,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   match axis {
     None => {
       if a.size() == 0 {
@@ -301,7 +291,7 @@ fn arg_reduce(
       let mut best_value = Boolean(false)
       let mut first = true
       let mut at = 0
-      for_each_offset(a, fn(offset) raise VecError {
+      for_each_offset(a, fn(offset) raise Refused {
         let value = a.buffer.read(offset)
         let better = if first {
           true
@@ -338,7 +328,7 @@ fn arg_reduce(
       let out = alloc(out_shape, I64)
       let stride = a.strides()[position]
       let mut at = 0
-      for_each_outer(a, position, fn(base, index) raise VecError {
+      for_each_outer(a, position, fn(base, index) raise Refused {
         let mut best = 0
         let mut best_value = a.buffer.read(base)
         for i in 1..<length {
@@ -365,7 +355,7 @@ fn arg_reduce(
 ///|
 /// Checks that `axis` names one of the axes, negative counting from the end, and returns its
 /// position from the front.
-fn check_axis(a : NDArray, axis : Int32) -> Int32 raise VecError {
+fn check_axis(a : NDArray, axis : Int32) -> Int32 raise Refused {
   let ndim = a.ndim()
   let position = if axis < 0 { axis + ndim } else { axis }
   if position < 0 || position >= ndim {
@@ -392,8 +382,8 @@ fn remove_axis(shape : Array[Int32], position : Int32) -> Array[Int32] {
 fn for_each_outer(
   a : NDArray,
   axis : Int32,
-  body : (Int32, Int32) -> Unit raise VecError,
-) -> Unit raise VecError {
+  body : (Int32, Int32) -> Unit raise Refused,
+) -> Unit raise Refused {
   let ndim = a.ndim()
   let dims : Array[Int32] = []
   let strides : Array[Int32] = []

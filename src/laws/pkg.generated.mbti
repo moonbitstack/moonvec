@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonvec/laws"
+
+// Values
+pub fn broadcast_dim_valid(Int32, Int32) -> Int32
+
+pub fn byte_span_in_bounds(Int32, Int32, Int32) -> Bool
+
+pub fn normalize_axis_in_bounds(Int32, Int32) -> Int32
+
+pub fn ragged_row_len(Int32, Int32) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

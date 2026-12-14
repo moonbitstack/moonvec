@@ -94,7 +94,7 @@ test "numpy: one divided by a complex zero" {
 test "numpy: integer division by zero, refused here" {
   let numerator = from_numbers([Signed(1L)], [1], dtype=I32)
   let zero = zeros([1], dtype=I32)
-  let refused : Result[Unit, VecError] = try {
+  let refused : Result[Unit, Refused] = try {
     ignore(floor_divide(numerator, zero))
     Ok(())
   } catch {

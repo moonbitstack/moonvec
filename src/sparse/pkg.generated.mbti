@@ -1,14 +1,39 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "moonbitstack/moonvec/sparse"
 
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonvec",
+}
+
 // Values
 pub fn amd(Csr) -> Array[Int32]
 
+pub fn bicgstab(Csr, ArrayView[Double], tol? : Double, max_iter? : Int32) -> Array[Double]
+
+pub fn camd(Csr, constraints? : Array[Int32]) -> Array[Int32]
+
 pub fn cg(Csr, ArrayView[Double], tol? : Double, max_iter? : Int32) -> Array[Double]
+
+pub fn colamd(Csr) -> Array[Int32]
+
+pub fn csymamd(Csr, constraints? : Array[Int32]) -> Array[Int32]
+
+pub fn etree(Int32, Array[Int32], Array[Int32]) -> Array[Int32]
 
 pub fn gmres(Csr, ArrayView[Double], tol? : Double, restart? : Int32, max_iter? : Int32) -> Array[Double]
 
 pub fn ldlt_solve(Csr, ArrayView[Double]) -> Array[Double]
+
+pub fn nested_dissection(Csr) -> Array[Int32]
+
+pub fn order(Csr, ordering? : Ordering, constraints? : Array[Int32]) -> Array[Int32]
+
+pub fn postorder(Array[Int32]) -> Array[Int32]
+
+pub fn refine_solve(Csr, NumericFactor, ArrayView[Double], tol? : Double, max_iter? : Int32) -> Array[Double] raise @moonvec.Refused
+
+pub fn residual_f128(Csr, ArrayView[Double], ArrayView[Double]) -> Array[Double]
 
 pub fn spmm(Csr, Csr) -> Csr
 
@@ -50,6 +75,64 @@ pub(all) struct Csr {
 }
 pub fn Csr::to_csc(Self) -> Csc
 pub fn Csr::to_dense(Self) -> Array[Array[Double]]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FactorKind {
+  Spd
+  Sqd
+  Sid
+  Lu
+}
+
+pub struct NumericFactor {
+  symbolic : SymbolicAnalysis
+  kind : FactorKind
+  static_reg : Double
+  l_val : Array[Double]
+  d_diag : Array[Double]
+  d_sub : Array[Double]
+  piv_size : Array[Int32]
+  bk_perm : Array[Int32]
+  bk_inv_perm : Array[Int32]
+  lu_l : Array[Double]
+  lu_u : Array[Double]
+  lu_row_perm : Array[Int32]
+  work : Array[Double]
+  rhs_work : Array[Double]
+}
+pub fn NumericFactor::factor(SymbolicAnalysis, Csr, kind? : FactorKind, static_reg? : Double) -> Self raise @moonvec.Refused
+pub fn NumericFactor::refactor(Self, Csr) -> Unit raise @moonvec.Refused
+pub fn NumericFactor::solve(Self, ArrayView[Double]) -> Array[Double] raise @moonvec.Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Ordering {
+  Natural
+  Amd
+  Camd
+  Colamd
+  Csymamd
+  NestedDissection
+}
+
+pub struct SymbolicAnalysis {
+  n : Int32
+  ordering : Ordering
+  perm : Array[Int32]
+  inv_perm : Array[Int32]
+  parent : Array[Int32]
+  post : Array[Int32]
+  l_col_ptr : Array[Int32]
+  l_row_idx : Array[Int32]
+  supernodes : Array[(Int32, Int32)]
+}
+pub fn SymbolicAnalysis::analyze(Csr, ordering? : Ordering, constraints? : Array[Int32]) -> Self raise @moonvec.Refused
+pub fn SymbolicAnalysis::etree(Self) -> Array[Int32]
+pub fn SymbolicAnalysis::inv_perm(Self) -> Array[Int32]
+pub fn SymbolicAnalysis::nnz_l(Self) -> Int32
+pub fn SymbolicAnalysis::perm(Self) -> Array[Int32]
+pub fn SymbolicAnalysis::postorder(Self) -> Array[Int32]
+pub fn SymbolicAnalysis::size(Self) -> Int32
+pub fn SymbolicAnalysis::supernodes(Self) -> Array[(Int32, Int32)]
 
 // Type aliases
 

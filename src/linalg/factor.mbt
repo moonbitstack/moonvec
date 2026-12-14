@@ -4,7 +4,7 @@
 ///|
 /// The thin QR factorisation by Householder reflections: `q` is `m` by `k` with orthonormal columns
 /// and `r` is `k` by `n` upper triangular, where `k` is the smaller of the two sides.
-pub fn qr(a : @v.NDArray) -> (@v.NDArray, @v.NDArray) raise @v.VecError {
+pub fn qr(a : @v.NDArray) -> (@v.NDArray, @v.NDArray) raise @v.Refused {
   let (values, m, n) = as_matrix(a)
   let k = if m < n { m } else { n }
   // The reflections are applied to a working copy; each is stored as its own column of `v`.
@@ -84,7 +84,7 @@ pub fn qr(a : @v.NDArray) -> (@v.NDArray, @v.NDArray) raise @v.VecError {
 ///
 /// A system with fewer rows than columns has infinitely many solutions and is refused, as is a matrix
 /// whose columns are linearly dependent, because the answer would not be unique.
-pub fn lstsq(a : @v.NDArray, b : @v.NDArray) -> @v.NDArray raise @v.VecError {
+pub fn lstsq(a : @v.NDArray, b : @v.NDArray) -> @v.NDArray raise @v.Refused {
   let (_, m, n) = as_matrix(a)
   if m < n {
     // Fewer rows than columns: infinitely many solutions, and the shortest one is wanted. It is
@@ -146,7 +146,7 @@ pub fn lstsq(a : @v.NDArray, b : @v.NDArray) -> @v.NDArray raise @v.VecError {
 /// small singular values that a normal-equation method would lose.
 pub fn svd(
   a : @v.NDArray,
-) -> (@v.NDArray, @v.NDArray, @v.NDArray) raise @v.VecError {
+) -> (@v.NDArray, @v.NDArray, @v.NDArray) raise @v.Refused {
   let (values, m, n) = as_matrix(a)
   let transpose_first = m < n
   let rows = if transpose_first { n } else { m }
@@ -291,7 +291,7 @@ fn sign_of(value : Double) -> Double {
 ///|
 /// The eigenvalues and eigenvectors of a symmetric matrix, by cyclic Jacobi rotations; the columns of
 /// the second result are the eigenvectors, in the order of the values.
-pub fn eigh(a : @v.NDArray) -> (@v.NDArray, @v.NDArray) raise @v.VecError {
+pub fn eigh(a : @v.NDArray) -> (@v.NDArray, @v.NDArray) raise @v.Refused {
   let (values, n, columns) = as_matrix(a)
   if n != columns {
     raise @v.NotSolvable(message="eigh needs a square matrix")
@@ -377,7 +377,7 @@ pub fn eigh(a : @v.NDArray) -> (@v.NDArray, @v.NDArray) raise @v.VecError {
 pub fn matrix_power(
   a : @v.NDArray,
   exponent~ : Int32,
-) -> @v.NDArray raise @v.VecError {
+) -> @v.NDArray raise @v.Refused {
   let (_, n, columns) = as_matrix(a)
   if n != columns {
     raise @v.NotSolvable(message="only a square matrix has a power")
@@ -402,7 +402,7 @@ pub fn matrix_power(
 
 ///|
 /// The Kronecker product: every element of `a` multiplied by the whole of `b`, tiled to match.
-pub fn kron(a : @v.NDArray, b : @v.NDArray) -> @v.NDArray raise @v.VecError {
+pub fn kron(a : @v.NDArray, b : @v.NDArray) -> @v.NDArray raise @v.Refused {
   let (left, left_rows, left_columns) = as_matrix(a)
   let (right, right_rows, right_columns) = as_matrix(b)
   let rows = left_rows * right_rows
@@ -420,4 +420,103 @@ pub fn kron(a : @v.NDArray, b : @v.NDArray) -> @v.NDArray raise @v.VecError {
     }
   }
   matrix(out, rows, columns, @v.promote(a.dtype(), b.dtype()))
+}
+
+///|
+/// Moore-Penrose pseudoinverse via SVD, zeroing singular values <= `rcond * max(s)`.
+pub fn pinv(
+  a : @v.NDArray,
+  rcond~ : Double = 1.0e-15,
+) -> @v.NDArray raise @v.Refused {
+  let (_, m, n) = as_matrix(a)
+  let (u, s, vt) = svd(a)
+  let s_vals = s.to_doubles()
+  let mut max_s = 0.0
+  for sv in s_vals {
+    if sv > max_s {
+      max_s = sv
+    }
+  }
+  let cutoff = rcond * max_s
+  let k = s_vals.length()
+  let u_vals = u.to_doubles()
+  let vt_vals = vt.to_doubles()
+  let out = Array::make(n * m, 0.0)
+  for r in 0..<k {
+    let sv = s_vals[r]
+    if sv > cutoff {
+      let inv_s = 1.0 / sv
+      for i in 0..<n {
+        let vi = vt_vals[r * n + i] * inv_s
+        for j in 0..<m {
+          out[i * m + j] = out[i * m + j] + vi * u_vals[j * k + r]
+        }
+      }
+    }
+  }
+  matrix(out, n, m, real_dtype(a))
+}
+
+///|
+/// Matrix exponential `exp(A)` via Higham (2005) scaling and squaring `[13/13]` Pade approximant.
+pub fn expm(a : @v.NDArray) -> @v.NDArray raise @v.Refused {
+  let (_, n, cols) = as_matrix(a)
+  if n != cols {
+    raise @v.NotSolvable(message="expm needs a square matrix")
+  }
+  if n == 0 {
+    return @v.zeros([0, 0], dtype=real_dtype(a))
+  }
+  let a_f64 = @v.astype(a, dtype=@v.F64)
+  let norm1 = matrix_norm(a_f64, order=One)
+  let theta13 = 5.371920351148152
+  let mut s : Int32 = 0
+  if norm1 > theta13 {
+    let ratio = norm1 / theta13
+    let log2_r = @math.ln(ratio) / 0.6931471805599453
+    let ceil_s = log2_r.ceil().to_int()
+    s = if ceil_s > 0 { ceil_s } else { 0 }
+  }
+  let scale = if s > 0 { 1.0 / @math.pow(2.0, s.to_double()) } else { 1.0 }
+  let a_s = @v.multiply_scalar(a_f64, scale)
+  let ident = @v.eye(n~, dtype=@v.F64)
+  let a2 = @v.matmul(a_s, a_s)
+  let a4 = @v.matmul(a2, a2)
+  let a6 = @v.matmul(a4, a2)
+  let b : Array[Double] = [
+    64764752532480000.0, 32382376266240000.0, 7771770303897600.0, 1187353796428800.0,
+    129060195264000.0, 10559470521600.0, 670442572800.0, 33522128640.0, 1323241920.0,
+    40840800.0, 960960.0, 16380.0, 182.0, 1.0,
+  ]
+  // U = A * (A6 * (b[13]*A6 + b[11]*A4 + b[9]*A2) + b[7]*A6 + b[5]*A4 + b[3]*A2 + b[1]*I)
+  let u_hi = lincomb4(a6, b[13], a4, b[11], a2, b[9], ident, 0.0)
+  let u_lo = lincomb4(a6, b[7], a4, b[5], a2, b[3], ident, b[1])
+  let u = @v.matmul(a_s, @v.add(@v.matmul(a6, u_hi), u_lo))
+  // V = A6 * (b[12]*A6 + b[10]*A4 + b[8]*A2) + b[6]*A6 + b[4]*A4 + b[2]*A2 + b[0]*I
+  let v_hi = lincomb4(a6, b[12], a4, b[10], a2, b[8], ident, 0.0)
+  let v_lo = lincomb4(a6, b[6], a4, b[4], a2, b[2], ident, b[0])
+  let v = @v.add(@v.matmul(a6, v_hi), v_lo)
+  let mut r = solve(@v.subtract(v, u), @v.add(v, u))
+  for _ in 0..<s {
+    r = @v.matmul(r, r)
+  }
+  @v.astype(r, dtype=real_dtype(a))
+}
+
+///|
+fn lincomb4(
+  m1 : @v.NDArray,
+  c1 : Double,
+  m2 : @v.NDArray,
+  c2 : Double,
+  m3 : @v.NDArray,
+  c3 : Double,
+  m4 : @v.NDArray,
+  c4 : Double,
+) -> @v.NDArray raise @v.Refused {
+  let t1 = @v.multiply_scalar(m1, c1)
+  let t2 = @v.multiply_scalar(m2, c2)
+  let t3 = @v.multiply_scalar(m3, c3)
+  let t4 = @v.multiply_scalar(m4, c4)
+  @v.add(@v.add(t1, t2), @v.add(t3, t4))
 }

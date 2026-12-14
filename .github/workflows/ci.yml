@@ -59,6 +59,12 @@ jobs:
             fi
           done
 
+      - name: formal proof (moon prove)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update && sudo apt-get install -y z3
+          moon prove src/laws
+
       - name: lint (fmt is clean)
         run: |
           moon fmt && git diff --exit-code
@@ -80,3 +86,25 @@ jobs:
       - name: the code in the docs compiles
         if: runner.os == 'Linux'
         run: python3 scripts/check_snippets.py
+
+  conformance:
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install moonbit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: install python scientific stack
+        run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy
+
+      - name: live NumPy and SciPy differential check
+        run: |
+          moon update
+          python3 scripts/check_conformance.py

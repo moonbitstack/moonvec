@@ -7,7 +7,7 @@
 /// Shapes and axes are checked before any element is touched, so an error never leaves an array
 /// half written. Arithmetic that has no answer — an integer divided by zero, an overflowing
 /// cast — also lands here rather than returning a number that looks valid.
-pub(all) suberror VecError {
+pub(all) suberror Refused {
   ///
   /// The byte count is not a whole number of elements.
   ByteCountMismatch(total~ : Int32, item_size~ : Int32)
@@ -37,7 +37,7 @@ pub(all) suberror VecError {
 
 ///|
 /// One line naming what was refused, for a caller that holds only the error.
-pub fn VecError::message(self : VecError) -> String {
+pub fn Refused::message(self : Refused) -> String {
   match self {
     ByteCountMismatch(total~, item_size~) =>
       total.to_string() +
@@ -73,6 +73,11 @@ fn shape_text(shape : Array[Int32]) -> String {
 }
 
 ///|
-pub impl @debug.Debug for VecError with fn to_repr(self) {
+pub impl Show for Refused with fn output(self, logger) {
+  logger.write_string(self.message())
+}
+
+///|
+pub impl @debug.Debug for Refused with fn to_repr(self) {
   @debug.Repr::literal(self.message())
 }

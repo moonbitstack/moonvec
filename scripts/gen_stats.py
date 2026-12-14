@@ -15,7 +15,7 @@ PAGES = [ROOT / "docs" / "index.html"]
 MBTI = [
     ROOT / "src" / "pkg.generated.mbti",
     ROOT / "src" / "linalg" / "pkg.generated.mbti",
-    ROOT / "src" / "cute" / "pkg.generated.mbti",
+    ROOT / "src" / "ragged" / "pkg.generated.mbti",
     ROOT / "src" / "fft" / "pkg.generated.mbti",
     ROOT / "src" / "sparse" / "pkg.generated.mbti",
     ROOT / "src" / "interp" / "pkg.generated.mbti",

@@ -5,12 +5,12 @@
 /// A sorted copy along one axis, the last by default; NaNs go to the end.
 ///
 /// The sort is stable, so equal values keep the order they had, which `argsort` relies on.
-pub fn sort(array : NDArray, axis? : Int32) -> NDArray raise VecError {
+pub fn sort(array : NDArray, axis? : Int32) -> NDArray raise Refused {
   let position = sort_axis(array, axis?)
   let out = array.copy()
   let length = out.shape()[position]
   let step = out.strides()[position]
-  for_each_outer(out, position, fn(base, index) raise VecError {
+  for_each_outer(out, position, fn(base, index) raise Refused {
     let values = Array::make(length, Boolean(false))
     for i in 0..<length {
       values[i] = out.buffer.read(base + i * step)
@@ -26,13 +26,13 @@ pub fn sort(array : NDArray, axis? : Int32) -> NDArray raise VecError {
 
 ///|
 /// The positions that would sort each run along the axis, as `int64`; stable for equal values.
-pub fn argsort(array : NDArray, axis? : Int32) -> NDArray raise VecError {
+pub fn argsort(array : NDArray, axis? : Int32) -> NDArray raise Refused {
   let position = sort_axis(array, axis?)
   let out = alloc(array.shape(), I64)
   let length = array.shape()[position]
   let step = array.strides()[position]
   let out_step = out.strides()[position]
-  for_each_outer(array, position, fn(base, index) raise VecError {
+  for_each_outer(array, position, fn(base, index) raise Refused {
     let values = Array::make(length, Boolean(false))
     for i in 0..<length {
       values[i] = array.buffer.read(base + i * step)
@@ -49,7 +49,7 @@ pub fn argsort(array : NDArray, axis? : Int32) -> NDArray raise VecError {
 ///|
 /// The axis a sort runs along: the last one when none is given, and a flattened array when the input
 /// has no axes.
-fn sort_axis(array : NDArray, axis? : Int32) -> Int32 raise VecError {
+fn sort_axis(array : NDArray, axis? : Int32) -> Int32 raise Refused {
   match axis {
     None => {
       if array.ndim() == 0 {

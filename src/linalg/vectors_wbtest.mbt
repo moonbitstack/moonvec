@@ -109,7 +109,7 @@ struct VectorCase {
 }
 
 ///|
-fn run_linalg_case(case : VectorCase) -> Array[@v.NDArray] raise @v.VecError {
+fn run_linalg_case(case : VectorCase) -> Array[@v.NDArray] raise @v.Refused {
   let pieces = case.op.split(":").collect().map(fn(piece) { piece.to_owned() })
   let operation = pieces[0]
   let parameters = pieces[1:].to_owned()

@@ -5,7 +5,7 @@
 /// The binary operations a backend has to provide. They are named here rather than passed as
 /// closures so that a backend that cannot call back into MoonBit — a shader, say — can still run
 /// them.
-pub(all) enum BinaryOp {
+priv enum BinaryOp {
   Add
   Subtract
   Multiply
@@ -35,7 +35,7 @@ pub(all) enum BinaryOp {
 
 ///|
 /// The unary operations a backend has to provide.
-pub(all) enum UnaryOp {
+priv enum UnaryOp {
   Negate
   Absolute
   Square
@@ -74,7 +74,7 @@ pub(all) enum UnaryOp {
 
 ///|
 /// The reductions a backend has to provide, as an associative pair of values.
-pub(all) enum ReduceOp {
+priv enum ReduceOp {
   Sum
   Product
   Minimum
@@ -88,12 +88,12 @@ pub(all) enum ReduceOp {
 ///
 /// The result may have a wider class than `dtype` — a comparison gives a boolean, absolute value of
 /// a complex gives a real — and the caller's output buffer decides what it is stored as.
-pub fn apply_binary(
+fn apply_binary(
   op : BinaryOp,
   dtype : DType,
   left : Number,
   right : Number,
-) -> Number raise VecError {
+) -> Number raise Refused {
   let left = left.cast(dtype)
   let right = right.cast(dtype)
   match (left, right) {
@@ -111,7 +111,7 @@ fn apply_binary_signed(
   op : BinaryOp,
   a : Int64,
   b : Int64,
-) -> Number raise VecError {
+) -> Number raise Refused {
   match op {
     Add => Signed(a + b)
     Subtract => Signed(a - b)
@@ -156,7 +156,7 @@ fn apply_binary_unsigned(
   op : BinaryOp,
   a : UInt64,
   b : UInt64,
-) -> Number raise VecError {
+) -> Number raise Refused {
   match op {
     Add => Unsigned(a + b)
     Subtract => Unsigned(a - b)
@@ -201,7 +201,7 @@ fn apply_binary_real(
   op : BinaryOp,
   a : Double,
   b : Double,
-) -> Number raise VecError {
+) -> Number raise Refused {
   match op {
     Add => Real(a + b)
     Subtract => Real(a - b)
@@ -251,18 +251,18 @@ fn apply_binary_complex(
   op : BinaryOp,
   a : Complex,
   b : Complex,
-) -> Number raise VecError {
+) -> Number raise Refused {
   match op {
     Add => Complex(a + b)
     Subtract => Complex(a - b)
     Multiply => Complex(a * b)
-    Divide => Complex(a / b)
-    Power => Complex(a.pow(b))
+    Divide => Complex(c_div(a, b))
+    Power => Complex(c_pow(a, b))
     Equal => Boolean(a == b)
     NotEqual => Boolean(a != b)
-    LogicalAnd => Boolean(a.is_nonzero() && b.is_nonzero())
-    LogicalOr => Boolean(a.is_nonzero() || b.is_nonzero())
-    LogicalXor => Boolean(a.is_nonzero() != b.is_nonzero())
+    LogicalAnd => Boolean(c_is_nonzero(a) && c_is_nonzero(b))
+    LogicalOr => Boolean(c_is_nonzero(a) || c_is_nonzero(b))
+    LogicalXor => Boolean(c_is_nonzero(a) != c_is_nonzero(b))
     Maximum => Complex(if compare_complex(a, b) >= 0 { a } else { b })
     Minimum => Complex(if compare_complex(a, b) <= 0 { a } else { b })
     Less => Boolean(compare_complex(a, b) < 0)
@@ -274,11 +274,7 @@ fn apply_binary_complex(
 }
 
 ///|
-fn apply_binary_bool(
-  op : BinaryOp,
-  a : Bool,
-  b : Bool,
-) -> Number raise VecError {
+fn apply_binary_bool(op : BinaryOp, a : Bool, b : Bool) -> Number raise Refused {
   match op {
     Add | LogicalOr | Maximum | BitOr => Boolean(a || b)
     Multiply | LogicalAnd | Minimum | BitAnd => Boolean(a && b)
@@ -314,11 +310,11 @@ fn apply_binary_bool(
 
 ///|
 /// Applies a unary operation to a value already cast to `dtype`.
-pub fn apply_unary(
+fn apply_unary(
   op : UnaryOp,
   dtype : DType,
   value : Number,
-) -> Number raise VecError {
+) -> Number raise Refused {
   let value = value.cast(dtype)
   match value {
     Signed(a) => apply_unary_signed(op, a)
@@ -406,24 +402,24 @@ fn apply_unary_real(op : UnaryOp, a : Double) -> Number {
 }
 
 ///|
-fn apply_unary_complex(op : UnaryOp, a : Complex) -> Number raise VecError {
+fn apply_unary_complex(op : UnaryOp, a : Complex) -> Number raise Refused {
   match op {
     Negate => Complex(-a)
     Absolute => Real(a.abs())
     Square => Complex(a * a)
     Reciprocal => complex_number(1.0 / a.re, 0.0)
-    Sqrt => Complex(a.sqrt())
-    Exp => Complex(a.exp())
-    Log => Complex(a.log())
-    Sin => Complex(a.sin())
-    Cos => Complex(a.cos())
-    Tan => Complex(a.tan())
-    Sinh => Complex(a.sinh())
-    Cosh => Complex(a.cosh())
-    Tanh => Complex(a.tanh())
-    Conjugate => Complex(a.conj())
-    LogicalNot => Boolean(!a.is_nonzero())
-    Sign => Complex(a / Complex::new(a.abs(), 0.0))
+    Sqrt => Complex(c_sqrt(a))
+    Exp => Complex(c_exp(a))
+    Log => Complex(c_log(a))
+    Sin => Complex(c_sin(a))
+    Cos => Complex(c_cos(a))
+    Tan => Complex(c_tan(a))
+    Sinh => Complex(c_sinh(a))
+    Cosh => Complex(c_cosh(a))
+    Tanh => Complex(c_tanh(a))
+    Conjugate => Complex(a.conjugate())
+    LogicalNot => Boolean(!c_is_nonzero(a))
+    Sign => Complex(c_div(a, Complex::new(a.abs(), 0.0)))
     _ => raise Domain(message="the operation needs a real operand")
   }
 }
@@ -441,12 +437,12 @@ fn apply_unary_bool(op : UnaryOp, a : Bool) -> Number {
 ///|
 /// Combines two values in a reduction; the pair must be associative and have the identity the
 /// caller started from.
-pub fn apply_reduce(
+fn apply_reduce(
   op : ReduceOp,
   dtype : DType,
   left : Number,
   right : Number,
-) -> Number raise VecError {
+) -> Number raise Refused {
   let left = left.cast(dtype)
   let right = right.cast(dtype)
   match op {
@@ -464,7 +460,7 @@ pub fn apply_reduce(
 ///
 /// The bounds are written per width rather than by casting one wide value, because a cast would wrap:
 /// the largest `int8` is 127, not `int64`'s maximum truncated to eight bits.
-pub fn reduce_identity(op : ReduceOp, dtype : DType) -> Number {
+fn reduce_identity(op : ReduceOp, dtype : DType) -> Number {
   match op {
     Sum => Number::cast(Signed(0L), dtype)
     Product => Number::cast(Signed(1L), dtype)
@@ -479,7 +475,7 @@ pub fn reduce_identity(op : ReduceOp, dtype : DType) -> Number {
         U16 => Unsigned(65535UL)
         U32 => Unsigned(4294967295UL)
         U64 => Unsigned(0xFFFFFFFFFFFFFFFFUL)
-        F16 | F32 | F64 => Real(@double.infinity)
+        F16 | Bf16 | F8E4M3 | F8E5M2 | F32 | F64 => Real(@double.infinity)
         C64 | C128 => complex_number(@double.infinity, @double.infinity)
       }
     Maximum =>
@@ -490,7 +486,7 @@ pub fn reduce_identity(op : ReduceOp, dtype : DType) -> Number {
         I32 => Signed(-2147483648L)
         I64 => Signed(-0x7FFFFFFFFFFFFFFFL - 1L)
         U8 | U16 | U32 | U64 => Unsigned(0UL)
-        F16 | F32 | F64 => Real(@double.neg_infinity)
+        F16 | Bf16 | F8E4M3 | F8E5M2 | F32 | F64 => Real(@double.neg_infinity)
         C64 | C128 => complex_number(@double.neg_infinity, @double.neg_infinity)
       }
     Any => Boolean(false)
@@ -547,7 +543,7 @@ fn float_mod(a : Double, b : Double) -> Double {
 }
 
 ///|
-fn int_power(base : Int64, exponent : Int64) -> Int64 raise VecError {
+fn int_power(base : Int64, exponent : Int64) -> Int64 raise Refused {
   if exponent < 0L {
     raise Domain(
       message="an integer power with a negative exponent has no integer result",
@@ -583,7 +579,7 @@ fn uint_power(base : UInt64, exponent : UInt64) -> UInt64 {
 
 ///|
 /// Shifts left, refusing a negative count; a count past the width leaves zero.
-fn shift_left_int(value : Int64, count : Int64) -> Int64 raise VecError {
+fn shift_left_int(value : Int64, count : Int64) -> Int64 raise Refused {
   if count < 0L {
     raise Domain(message="a shift count cannot be negative")
   } else if count >= 64L {
@@ -594,7 +590,7 @@ fn shift_left_int(value : Int64, count : Int64) -> Int64 raise VecError {
 }
 
 ///|
-fn shift_right_int(value : Int64, count : Int64) -> Int64 raise VecError {
+fn shift_right_int(value : Int64, count : Int64) -> Int64 raise Refused {
   if count < 0L {
     raise Domain(message="a shift count cannot be negative")
   } else if count >= 64L {

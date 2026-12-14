@@ -8,11 +8,7 @@
 /// a column and the axis it borrowed is removed from the result, so a vector times a vector is a
 /// 0-dimensional array. Leading axes broadcast against each other, which makes a stack of matrices
 /// multiply as a stack.
-pub fn matmul(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
+pub fn matmul(a : NDArray, b : NDArray) -> NDArray raise Refused {
   if a.ndim() == 0 || b.ndim() == 0 {
     raise ShapeMismatch(want=a.shape(), got=b.shape())
   }
@@ -55,10 +51,9 @@ pub fn matmul(
     ],
     [0, left.offset(), right.offset()],
   )
-  let backend = pick_kernel(kernel)
-  plan.run(fn(bases, len) raise VecError {
+  plan.run(fn(bases, len) raise Refused {
     for step in 0..<len {
-      backend.matmul(
+      exec_matmul(
         dtype,
         left.buffer,
         bases[1] + step * plan.run_strides[1],
@@ -91,13 +86,9 @@ pub fn matmul(
 ///
 /// For 1-D and 2-D operands this is `matmul`. For higher ranks it differs: a stack times a matrix
 /// contracts every row of the stack against the same matrix.
-pub fn dot(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
+pub fn dot(a : NDArray, b : NDArray) -> NDArray raise Refused {
   if a.ndim() <= 2 && b.ndim() <= 2 {
-    return matmul(a, b, kernel?)
+    return matmul(a, b)
   }
   if a.ndim() == 0 || b.ndim() == 0 {
     raise ShapeMismatch(want=a.shape(), got=b.shape())
@@ -113,7 +104,7 @@ pub fn dot(
   let right_columns = element_count(moved.shape()[1:].to_owned())
   let columns = moved.shape()[moved.ndim() - 1]
   let right = reshape(moved, [inner, right_columns])
-  let product = matmul(left, right, kernel?)
+  let product = matmul(left, right)
   let shape = a.shape()[0:a.ndim() - 1].to_owned()
   let batch_dims = b.ndim() - 2
   for i in 0..<batch_dims {
@@ -125,24 +116,16 @@ pub fn dot(
 
 ///|
 /// The outer product: `a` as a column, `b` as a row, their product a matrix. Both are read flat.
-pub fn outer(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
+pub fn outer(a : NDArray, b : NDArray) -> NDArray raise Refused {
   let column = reshape(ravel(a), [a.size(), 1])
   let row = reshape(ravel(b), [1, b.size()])
-  multiply(column, row, kernel?)
+  multiply(column, row)
 }
 
 ///|
 /// The inner product: a sum over the last axis of both, so the result has the shape of the operands
 /// without their last axis, added together.
-pub fn inner(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
+pub fn inner(a : NDArray, b : NDArray) -> NDArray raise Refused {
   if a.ndim() == 0 || b.ndim() == 0 {
     raise ShapeMismatch(want=a.shape(), got=b.shape())
   }
@@ -151,12 +134,12 @@ pub fn inner(
     raise ShapeMismatch(want=a.shape(), got=b.shape())
   }
   let right = transpose(b)
-  dot(a, right, kernel?)
+  dot(a, right)
 }
 
 ///|
 /// The sum of the diagonal, or of a diagonal chosen by `offset`; a 2-D only operation.
-pub fn trace(a : NDArray, offset~ : Int32 = 0) -> NDArray raise VecError {
+pub fn trace(a : NDArray, offset~ : Int32 = 0) -> NDArray raise Refused {
   if a.ndim() != 2 {
     raise ShapeMismatch(want=[a.ndim()], got=[2])
   }

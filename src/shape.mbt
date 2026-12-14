@@ -45,7 +45,7 @@ pub fn span(start : Int32, stop : Int32, step? : Int32) -> Index {
 /// Slicing a contiguous array stays a view: nothing is copied, so a write through the slice is a
 /// write into the original. `At` removes an axis and `NewAxis` adds one. `Take` and `Mask` cannot be
 /// expressed by strides, so they copy.
-pub fn slice(array : NDArray, indices : Array[Index]) -> NDArray raise VecError {
+pub fn slice(array : NDArray, indices : Array[Index]) -> NDArray raise Refused {
   let mut consumed = 0
   for index in indices {
     if index is NewAxis {
@@ -118,7 +118,7 @@ pub fn slice(array : NDArray, indices : Array[Index]) -> NDArray raise VecError 
 
 ///|
 /// A position on an axis, negative counting from the end.
-fn normalize_index(position : Int32, length : Int32) -> Int32 raise VecError {
+fn normalize_index(position : Int32, length : Int32) -> Int32 raise Refused {
   let at = if position < 0 { position + length } else { position }
   if at < 0 || at >= length {
     raise IndexOutOfBounds(index=position, len=length)
@@ -177,7 +177,7 @@ fn span_bounds(
 ///
 /// A contiguous array reshapes as a view. A strided one is copied first, because there is no stride
 /// pattern that would make the new shape a view of the old.
-pub fn reshape(array : NDArray, shape : Array[Int32]) -> NDArray raise VecError {
+pub fn reshape(array : NDArray, shape : Array[Int32]) -> NDArray raise Refused {
   let size = array.size()
   let target = fill_inferred(shape, size)
   let total = element_count(target)
@@ -193,7 +193,7 @@ pub fn reshape(array : NDArray, shape : Array[Int32]) -> NDArray raise VecError 
 fn fill_inferred(
   shape : Array[Int32],
   size : Int32,
-) -> Array[Int32] raise VecError {
+) -> Array[Int32] raise Refused {
   let out = shape.copy()
   let mut missing = -1
   let mut known = 1
@@ -218,7 +218,7 @@ fn fill_inferred(
 
 ///|
 /// A 1-D view when the array is contiguous, a 1-D copy when it is not.
-pub fn ravel(array : NDArray) -> NDArray raise VecError {
+pub fn ravel(array : NDArray) -> NDArray raise Refused {
   if array.is_contiguous() {
     NDArray::new(
       buffer=array.buffer,
@@ -237,7 +237,7 @@ pub fn ravel(array : NDArray) -> NDArray raise VecError {
 
 ///|
 /// A 1-D copy, always.
-pub fn flatten(array : NDArray) -> NDArray raise VecError {
+pub fn flatten(array : NDArray) -> NDArray raise Refused {
   let copied = array.copy()
   NDArray::new(
     buffer=copied.buffer,
@@ -251,7 +251,7 @@ pub fn flatten(array : NDArray) -> NDArray raise VecError {
 pub fn transpose(
   array : NDArray,
   axes? : Array[Int32],
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let ndim = array.ndim()
   let order = match axes {
     Some(axes) => {
@@ -293,7 +293,7 @@ pub fn swap_axes(
   array : NDArray,
   first : Int32,
   second : Int32,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let ndim = array.ndim()
   let a = if first < 0 { first + ndim } else { first }
   let b = if second < 0 { second + ndim } else { second }
@@ -318,7 +318,7 @@ pub fn move_axis(
   array : NDArray,
   from : Int32,
   to : Int32,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let ndim = array.ndim()
   let source = if from < 0 { from + ndim } else { from }
   let target = if to < 0 { to + ndim } else { to }
@@ -340,7 +340,7 @@ pub fn move_axis(
 
 ///|
 /// A view with axes of length 1 removed; with `axis`, only that axis and only if it has length 1.
-pub fn squeeze(array : NDArray, axis? : Int32) -> NDArray raise VecError {
+pub fn squeeze(array : NDArray, axis? : Int32) -> NDArray raise Refused {
   let shape : Array[Int32] = []
   let strides : Array[Int32] = []
   let source_shape = array.shape()
@@ -371,7 +371,7 @@ pub fn squeeze(array : NDArray, axis? : Int32) -> NDArray raise VecError {
 
 ///|
 /// A view with a new axis of length 1 at `axis`.
-pub fn expand_dims(array : NDArray, axis~ : Int32) -> NDArray raise VecError {
+pub fn expand_dims(array : NDArray, axis~ : Int32) -> NDArray raise Refused {
   let ndim = array.ndim()
   let position = if axis < 0 { axis + ndim + 1 } else { axis }
   if position < 0 || position > ndim {
@@ -386,7 +386,7 @@ pub fn expand_dims(array : NDArray, axis~ : Int32) -> NDArray raise VecError {
 
 ///|
 /// The position of `axis`, negative counting from the end.
-fn axis_position(array : NDArray, axis : Int32) -> Int32 raise VecError {
+fn axis_position(array : NDArray, axis : Int32) -> Int32 raise Refused {
   let ndim = array.ndim()
   let position = if axis < 0 { axis + ndim } else { axis }
   if position < 0 || position >= ndim {
@@ -402,7 +402,7 @@ pub fn take(
   array : NDArray,
   picks : Array[Int32],
   axis? : Int32,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   match axis {
     None => {
       let flat = ravel(array)
@@ -411,7 +411,7 @@ pub fn take(
     Some(axis) => {
       let position = axis_position(array, axis)
       let length = array.shape()[position]
-      let resolved = picks.map(fn(pick) raise VecError {
+      let resolved = picks.map(fn(pick) raise Refused {
         normalize_index(pick, length)
       })
       let shape = array.shape()
@@ -427,7 +427,7 @@ pub fn mask(
   array : NDArray,
   keep : Array[Bool],
   axis? : Int32,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let position = match axis {
     Some(axis) => axis_position(array, axis)
     None => 0
@@ -451,7 +451,7 @@ fn gather(
   shape : Array[Int32],
   position : Int32,
   picks : Array[Int32],
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let out = alloc(shape, array.dtype())
   let ndim = shape.length()
   let strides = array.strides()

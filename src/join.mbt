@@ -6,7 +6,7 @@
 pub fn concatenate(
   arrays : Array[NDArray],
   axis~ : Int32 = 0,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   if arrays.length() == 0 {
     raise ShapeMismatch(want=[0], got=[])
   }
@@ -58,7 +58,7 @@ pub fn concatenate(
 pub fn stack(
   arrays : Array[NDArray],
   axis~ : Int32 = 0,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   if arrays.length() == 0 {
     raise ShapeMismatch(want=[0], got=[])
   }
@@ -81,7 +81,7 @@ pub fn split(
   array : NDArray,
   parts~ : Int32,
   axis~ : Int32 = 0,
-) -> Array[NDArray] raise VecError {
+) -> Array[NDArray] raise Refused {
   if parts <= 0 {
     raise Domain(message="split needs a positive number of parts")
   }
@@ -105,7 +105,7 @@ pub fn split_at(
   array : NDArray,
   at : Array[Int32],
   axis~ : Int32 = 0,
-) -> Array[NDArray] raise VecError {
+) -> Array[NDArray] raise Refused {
   let position = axis_position(array, axis)
   let length = array.shape()[position]
   let bounds : Array[Int32] = []
@@ -140,7 +140,7 @@ pub fn split_at(
 ///|
 /// Rows one after another: a 1-D array becomes a single row, and anything with two or more axes is
 /// joined along axis 0.
-pub fn vstack(arrays : Array[NDArray]) -> NDArray raise VecError {
+pub fn vstack(arrays : Array[NDArray]) -> NDArray raise Refused {
   let rows : Array[NDArray] = []
   for array in arrays {
     if array.ndim() == 0 {
@@ -156,7 +156,7 @@ pub fn vstack(arrays : Array[NDArray]) -> NDArray raise VecError {
 
 ///|
 /// Joins 1-D arrays end to end, and 2-D arrays along the second axis.
-pub fn hstack(arrays : Array[NDArray]) -> NDArray raise VecError {
+pub fn hstack(arrays : Array[NDArray]) -> NDArray raise Refused {
   if arrays.length() == 0 {
     raise ShapeMismatch(want=[0], got=[])
   }
@@ -170,7 +170,7 @@ pub fn hstack(arrays : Array[NDArray]) -> NDArray raise VecError {
 
 ///|
 /// Copies the elements of `source` into `target`, which must have the same shape and enough room.
-fn copy_elements(target : NDArray, source : NDArray) -> Unit raise VecError {
+fn copy_elements(target : NDArray, source : NDArray) -> Unit raise Refused {
   if target.shape() != source.shape() {
     raise ShapeMismatch(want=target.shape(), got=source.shape())
   }
@@ -180,7 +180,7 @@ fn copy_elements(target : NDArray, source : NDArray) -> Unit raise VecError {
     source.offset(),
   ])
   let dtype = target.dtype()
-  plan.run(fn(bases, len) raise VecError {
+  plan.run(fn(bases, len) raise Refused {
     let target_step = plan.run_strides[0]
     let source_step = plan.run_strides[1]
     for i in 0..<len {

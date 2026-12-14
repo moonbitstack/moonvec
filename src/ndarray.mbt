@@ -2,6 +2,17 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
+/// Byte-level layout metadata for zero-copy cross-library interop (`moondata`, `moondask`,
+/// `moontile`, `moonggml`, `moonsft`).
+#derive(Eq, @debug.Debug)
+pub(all) struct TensorLayout {
+  shape : Array[Int32]
+  byte_strides : Array[Int32]
+  byte_offset : Int32
+  dtype : DType
+}
+
+///|
 /// An N-dimensional array: a view over a flat buffer, described by a shape and a stride per axis.
 ///
 /// The strides are counted in elements, not bytes, and follow C order: the last axis varies
@@ -23,7 +34,7 @@ pub fn NDArray::new(
   shape~ : Array[Int32],
   strides? : Array[Int32],
   offset~ : Int32 = 0,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   for dim in shape {
     if dim < 0 {
       raise CannotReshape(size=buffer.len(), shape~)
@@ -99,6 +110,60 @@ pub fn NDArray::dtype(self : NDArray) -> DType {
 }
 
 ///|
+/// The byte offset of the first element from the start of the backing buffer.
+pub fn NDArray::byte_offset(self : NDArray) -> Int32 {
+  self.offset * self.dtype().item_size()
+}
+
+///|
+/// The byte distance between neighbours along each axis.
+pub fn NDArray::byte_strides(self : NDArray) -> Array[Int32] {
+  let item = self.dtype().item_size()
+  self.strides.map(fn(s) { s * item })
+}
+
+///|
+/// The byte-level layout descriptor of this view.
+pub fn NDArray::tensor_layout(self : NDArray) -> TensorLayout {
+  {
+    shape: self.shape(),
+    byte_strides: self.byte_strides(),
+    byte_offset: self.byte_offset(),
+    dtype: self.dtype(),
+  }
+}
+
+///|
+/// Zero-copy read-only byte view when the array is contiguous; refused if strided/non-contiguous.
+pub fn NDArray::as_bytes_view(self : NDArray) -> BytesView raise Refused {
+  if !self.is_contiguous() {
+    raise Domain(message="cannot borrow a non-contiguous array as a byte view")
+  }
+  let item = self.dtype().item_size()
+  let start = self.offset * item
+  let stop = start + self.size() * item
+  self.buffer.as_bytes_view()[start:stop]
+}
+
+///|
+/// Zero-copy mutable byte slice when contiguous and backed by mutable storage.
+pub fn NDArray::as_mut_byte_slice(
+  self : NDArray,
+) -> @slice.MutByteSlice raise Refused {
+  if !self.is_contiguous() {
+    raise Domain(
+      message="cannot mutably borrow a non-contiguous array as a byte slice",
+    )
+  }
+  let item = self.dtype().item_size()
+  let start = self.offset * item
+  let stop = start + self.size() * item
+  self.buffer.as_mut_byte_slice().sub(start, end=stop) catch {
+    e => raise map_slice_err(e)
+  }
+}
+
+///|
 /// True for a 0-dimensional array, the result of a full reduction.
 pub fn NDArray::is_scalar(self : NDArray) -> Bool {
   self.shape.length() == 0
@@ -138,7 +203,7 @@ fn NDArray::offset_of(self : NDArray, index : ArrayView[Int32]) -> Int32 {
 pub fn NDArray::at(
   self : NDArray,
   index : Array[Int32],
-) -> Number raise VecError {
+) -> Number raise Refused {
   check_index(self.shape, index)
   self.buffer.read(self.offset_of(index))
 }
@@ -149,7 +214,7 @@ pub fn NDArray::set_at(
   self : NDArray,
   index : Array[Int32],
   value : Number,
-) -> Unit raise VecError {
+) -> Unit raise Refused {
   check_index(self.shape, index)
   self.buffer.write(self.offset_of(index), value)
 }
@@ -158,7 +223,7 @@ pub fn NDArray::set_at(
 fn check_index(
   shape : Array[Int32],
   index : Array[Int32],
-) -> Unit raise VecError {
+) -> Unit raise Refused {
   if index.length() != shape.length() {
     raise ShapeMismatch(want=shape, got=index)
   }
@@ -171,7 +236,7 @@ fn check_index(
 
 ///|
 /// The one value of a 0-dimensional array.
-pub fn NDArray::item(self : NDArray) -> Number raise VecError {
+pub fn NDArray::item(self : NDArray) -> Number raise Refused {
   if !self.is_scalar() {
     raise ShapeMismatch(want=[], got=self.shape)
   }
@@ -180,10 +245,10 @@ pub fn NDArray::item(self : NDArray) -> Number raise VecError {
 
 ///|
 /// Every element in row-major order, as a fresh array.
-pub fn NDArray::to_numbers(self : NDArray) -> Array[Number] raise VecError {
+pub fn NDArray::to_numbers(self : NDArray) -> Array[Number] raise Refused {
   let out = Array::make(self.size(), Boolean(false))
   let mut at = 0
-  for_each_offset(self, fn(offset) raise VecError {
+  for_each_offset(self, fn(offset) raise Refused {
     out[at] = self.buffer.read(offset)
     at = at + 1
   })
@@ -193,29 +258,20 @@ pub fn NDArray::to_numbers(self : NDArray) -> Array[Number] raise VecError {
 ///|
 /// Every element as a double, in row-major order. Complex values lose their imaginary part, as any
 /// conversion to a real type does.
-pub fn NDArray::to_doubles(self : NDArray) -> Array[Double] raise VecError {
+pub fn NDArray::to_doubles(self : NDArray) -> Array[Double] raise Refused {
   let values = self.to_numbers()
   values.map(fn(v) { v.to_double() })
 }
 
 ///|
 /// A contiguous copy, whatever the layout of this view.
-pub fn NDArray::copy(self : NDArray) -> NDArray raise VecError {
+pub fn NDArray::copy(self : NDArray) -> NDArray raise Refused {
   let out = alloc(self.shape, self.buffer.dtype)
-  if self.is_contiguous() {
-    let size = self.buffer.dtype.item_size()
-    let from = self.offset * size
-    let count = self.size() * size
-    for i in 0..<count {
-      out.buffer.data[i] = self.buffer.data[from + i]
-    }
-  } else {
-    let mut at = 0
-    for_each_offset(self, fn(offset) raise VecError {
-      out.buffer.write(at, self.buffer.read(offset))
-      at = at + 1
-    })
-  }
+  let mut at = 0
+  for_each_offset(self, fn(offset) raise Refused {
+    out.buffer.write(at, self.buffer.read(offset))
+    at = at + 1
+  })
   out
 }
 

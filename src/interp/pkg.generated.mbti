@@ -1,6 +1,10 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "moonbitstack/moonvec/interp"
 
+import {
+  "moonbitstack/moonvec",
+}
+
 // Values
 pub fn bary(ArrayView[Double], ArrayView[Double], Double) -> Double
 
@@ -13,6 +17,33 @@ pub fn pchip(ArrayView[Double], ArrayView[Double], Double) -> Double
 // Errors
 
 // Types and methods
+pub struct BSpline {
+  knots : Array[Double]
+  coeffs : Array[Double]
+  degree : Int32
+}
+pub fn BSpline::basis(ArrayView[Double], Int32, Int32, Double) -> Double
+pub fn BSpline::coeffs(Self) -> Array[Double]
+pub fn BSpline::degree(Self) -> Int32
+pub fn BSpline::derivative(Self, order? : Int32) -> Self raise @moonvec.Refused
+pub fn BSpline::eval(Self, Double) -> Double
+pub fn BSpline::eval_deriv(Self, Double, order? : Int32) -> Double raise @moonvec.Refused
+pub fn BSpline::interpolate(ArrayView[Double], ArrayView[Double], degree? : Int32) -> Self raise @moonvec.Refused
+pub fn BSpline::knots(Self) -> Array[Double]
+pub fn BSpline::new(ArrayView[Double], ArrayView[Double], Int32) -> Self raise @moonvec.Refused
+
+pub struct Chebyshev {
+  coeffs : Array[Double]
+  a : Double
+  b : Double
+}
+pub fn Chebyshev::coeffs(Self) -> Array[Double]
+pub fn Chebyshev::derivative(Self) -> Self
+pub fn Chebyshev::eval(Self, Double) -> Double
+pub fn Chebyshev::fit((Double) -> Double, Int32, a? : Double, b? : Double) -> Self raise @moonvec.Refused
+pub fn Chebyshev::from_coeffs(ArrayView[Double], a? : Double, b? : Double) -> Self raise @moonvec.Refused
+pub fn Chebyshev::nodes(Int32, a? : Double, b? : Double) -> Array[Double] raise @moonvec.Refused
+
 pub struct Spline {
   xs : Array[Double]
   a : Array[Double]

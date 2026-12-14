@@ -1,6 +1,0 @@
-import {
-  "moonbitstack/moonvec" @vec,
-  "moonbitstack/moonvec/cute",
-}
-
-pkgtype(kind: "executable")

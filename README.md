@@ -16,14 +16,18 @@ stride per axis and an offset. Slicing and transposing move those numbers instea
 elements, and every elementwise operation runs over broadcast shapes with the type promotion NumPy
 uses.
 
-- One array type over fourteen dtypes, including half precision and complex.
-- Broadcasting for every elementwise function, with no temporary arrays.
+- One array type over seventeen dtypes, including `float16`, `bfloat16`, `float8_e4m3`,
+  `float8_e5m2`, and complex (`@moonnum.Complex`).
+- Zero-copy `BytesView` / `MutByteSlice` buffer protocol (`as_bytes_view`, `from_bytes_view`,
+  `as_mut_byte_slice`, `from_mut_byte_slice`, `tensor_layout`).
+- Broadcasting for every elementwise function, with no temporary arrays, plus `einsum` and
+  `dot_general`.
 - The reduction, shape, joining and sorting operations an array library is expected to have.
-- Dense linear algebra: solving, determinants, Cholesky, QR, least squares, SVD and symmetric
-  eigenvalues.
-- A layout algebra for tiling, the description a kernel needs to know where its elements sit.
-- A backend contract, so an elementwise loop can be replaced by a faster one without touching
-  anything above it.
+- Dense linear algebra: `solve`, `solve_triangular`, `solve_batched`, `inv`, `pinv`, `det`,
+  `cholesky`, `qr`, `lstsq`, `svd`, `eigh`, `expm`, `matrix_power`, `kron`, `norm`, `matrix_norm`.
+- Variable-length nested `ragged` arrays, `fft`, `sparse` (5 orderings, symbolic/numeric
+  separation, `Spd`/`Sqd`/`Sid`/`Lu`, `F128` refinement), `interp` (`BSpline`/`Chebyshev`),
+  `quad`, `dist`, and `index`.
 
 ```bash
 moon add moonbitstack/moonvec
@@ -50,10 +54,10 @@ array([[14.0, 32.0],
 - [Reshaping and joining](#reshaping-and-joining)
 - [Sorting and choosing](#sorting-and-choosing)
 - [Linear algebra](#linear-algebra)
-- [Layouts](#layouts)
+- [Ragged arrays](#ragged-arrays)
 - [The interface table](#the-interface-table)
 - [Rules that surprise people](#rules-that-surprise-people)
-- [Consistency](#consistency)
+- [Conformance](#conformance)
 
 ## Making an array
 
@@ -161,7 +165,7 @@ array([1.0, 1.0, 1.0], dtype=float64)
 ```
 
 The operator forms (`+`, `-`, `*`, `/`, `%` and unary `-`) abort on a shape mismatch, because MoonBit
-does not let an operator carry an error. The named functions raise `VecError`, which carries both
+does not let an operator carry an error. The named functions raise `Refused`, which carries both
 shapes in the message.
 
 Arithmetic keeps integers exact and wraps on overflow. The division family and `power` promote
@@ -270,34 +274,25 @@ array([2.0, 3.0], dtype=float64)
 5.0
 ```
 
-The `linalg` package holds `solve`, `inv`, `det`, `cholesky`, `qr`, `lstsq`, `svd`, `eigh`,
-`matrix_power`, `kron`, `norm` and `matrix_norm`. Factorisations run in double precision and store
-their answer in the caller's dtype. `lstsq` returns the shortest solution when there are fewer rows
-than columns, and refuses a matrix whose columns are linearly dependent.
+The `linalg` package holds `solve`, `solve_triangular`, `solve_batched`, `inv`, `pinv`, `det`,
+`cholesky`, `qr`, `lstsq`, `svd`, `eigh`, `expm`, `matrix_power`, `kron`, `norm` and `matrix_norm`.
+Factorisations run in double precision and store their answer in the caller's dtype. `lstsq` returns
+the shortest solution when there are fewer rows than columns, and refuses a matrix whose columns are
+linearly dependent.
 
-## Layouts
+## Ragged arrays
 
-The `cute` package is the layout algebra: shapes and strides that nest, with the tiling operations a
-kernel needs. It holds no data, so an array view is built from one.
+The `ragged` package stores variable-length rows in a flat `@moonvec.NDArray` indexed by monotonic
+offsets, with zero-copy `row` and `slice_rows` views.
 
 ```moonbit
-let layout = @cute.compact([2, 3])
-println(layout.to_string())
-println(layout.offset([1, 2]))
-let (tile, tiles) = @cute.compact([6]).divide(tile=3)
-println(tile.to_string())
-println(tiles.to_string())
+let r = @ragged.Ragged::from_rows([[1.0, 2.0], [], [3.0, 4.0, 5.0]])
+println(r.row_sums().to_string())
 ```
 
 ```
-(_2:_3, _3:_1)
-5
-(_3:_1)
-(_2:_3)
+array([3.0, 0.0, 12.0], dtype=float64)
 ```
-
-`coalesce` merges modes that walk without a gap, `product` combines a thread layout with a value
-layout, and `strides()` hands the result to `NDArray::new`.
 
 ## The interface table
 
@@ -305,12 +300,12 @@ The root package `moonbitstack/moonvec`:
 
 | Area | Interface |
 |:--|:--|
-| dtype | `DType` with `Bool`, `I8`, `I16`, `I32`, `I64`, `U8`, `U16`, `U32`, `U64`, `F16`, `F32`, `F64`, `C64`, `C128`; `item_size`, `name`, `parse`, `is_bool`, `is_integer`, `is_signed`, `is_float`, `is_complex`, `is_real`, `is_exact`, `to_real`, `float_size` |
+| dtype | `DType` with `Bool`, `I8`, `I16`, `I32`, `I64`, `U8`, `U16`, `U32`, `U64`, `F16`, `Bf16`, `F8E4M3`, `F8E5M2`, `F32`, `F64`, `C64`, `C128`; `item_size`, `name`, `parse`, `is_bool`, `is_integer`, `is_signed`, `is_float`, `is_complex`, `is_real`, `is_exact`, `to_real`, `float_size` |
 | promotion | `promote`, `promote_all`, `division_dtype` |
-| values | `Number` (`Boolean`, `Signed`, `Unsigned`, `Real`, `Complex`), `Complex`, `format_real` |
-| buffer | `Buffer` (`new`, `from_bytes`, `dtype`, `len`, `read`, `write`, `fill`, `to_bytes`) |
-| array | `NDArray` (`new`, `shape`, `strides`, `offset`, `ndim`, `size`, `dtype`, `buffer`, `is_contiguous`, `is_scalar`, `at`, `set_at`, `item`, `to_numbers`, `to_doubles`, `copy`, `to_string`) |
-| creation | `zeros`, `ones`, `full`, `zeros_like`, `ones_like`, `full_like`, `arange`, `linspace`, `eye`, `from_doubles`, `from_numbers`, `from_bytes`, `array`, `matrix` |
+| values | `Number` (`Boolean`, `Signed`, `Unsigned`, `Real`, `Complex`), `Complex` (`@moonnum.Complex`), `format_real` |
+| buffer | `Buffer` (`new`, `from_bytes`, `from_bytes_view`, `from_mut_byte_slice`, `dtype`, `len`, `byte_len`, `is_read_only`, `read`, `write`, `fill`, `to_bytes`, `as_bytes_view`, `as_mut_byte_slice`) |
+| array | `NDArray` (`new`, `shape`, `strides`, `byte_strides`, `offset`, `byte_offset`, `tensor_layout`, `ndim`, `size`, `dtype`, `buffer`, `is_contiguous`, `is_scalar`, `at`, `set_at`, `item`, `to_numbers`, `to_doubles`, `as_bytes_view`, `as_mut_byte_slice`, `copy`, `to_string`), `TensorLayout` |
+| creation | `zeros`, `ones`, `full`, `zeros_like`, `ones_like`, `full_like`, `arange`, `linspace`, `eye`, `from_doubles`, `from_numbers`, `from_bytes`, `from_bytes_view`, `from_mut_byte_slice`, `array`, `matrix` |
 | casting | `astype` |
 | indexing | `Index` (`All`, `At`, `Span`, `NewAxis`, `Take`, `Mask`), `span`, `slice`, `take`, `mask` |
 | broadcasting | `broadcast`, `broadcast_to`, `broadcast_shape`, `broadcast_strides` |
@@ -322,34 +317,30 @@ The root package `moonbitstack/moonvec`:
 | shape | `reshape`, `transpose`, `swap_axes`, `move_axis`, `ravel`, `flatten`, `squeeze`, `expand_dims` |
 | joining | `concatenate`, `stack`, `hstack`, `vstack`, `split`, `split_at` |
 | ordering | `sort`, `argsort` |
-| products | `matmul`, `dot`, `inner`, `outer`, `trace` |
-| backend | `Kernel` (`name`, `binary`, `unary`, `reduce`, `matmul`), `Cpu`, `cpu`, `BinaryOp`, `UnaryOp`, `ReduceOp` |
-| errors | `VecError` (`ByteCountMismatch`, `IndexOutOfBounds`, `ShapeMismatch`, `AxisOutOfRange`, `CannotReshape`, `EmptyAxis`, `Domain`, `NotSolvable`), `message` |
+| products | `matmul`, `dot`, `dot_general`, `einsum`, `inner`, `outer`, `trace` |
+| errors | `Refused` (`ByteCountMismatch`, `IndexOutOfBounds`, `ShapeMismatch`, `AxisOutOfRange`, `CannotReshape`, `EmptyAxis`, `Domain`, `NotSolvable`), `message` |
 
 `moonbitstack/moonvec/linalg`:
 
 | Area | Interface |
 |:--|:--|
-| solving | `solve`, `inv`, `det`, `cholesky` |
-| factoring | `qr`, `lstsq`, `svd`, `eigh`, `matrix_power`, `kron` |
+| solving | `solve`, `solve_triangular`, `solve_batched`, `inv`, `pinv`, `det`, `cholesky` |
+| factoring | `qr`, `lstsq`, `svd`, `eigh`, `expm`, `matrix_power`, `kron` |
 | measuring | `Norm` (`Frobenius`, `One`, `Two`, `Infinity`, `NegInfinity`, `P`), `norm`, `matrix_norm` |
 
-`moonbitstack/moonvec/cute`:
+`moonbitstack/moonvec/ragged`:
 
 | Area | Interface |
 |:--|:--|
-| layout | `Layout` (`Mode`, `Tuple`), `mode`, `compact`, `product` |
-| measuring | `size`, `cosize`, `shape`, `strides`, `offset`, `offset_of_index` |
-| algebra | `coalesce`, `divide`, `compose`, `complement`, `logical_divide`, `zipped_divide`, `tiled_divide`, `logical_product`, `tiled_product`, `right_inv`, `left_inv`, `Swizzle`, `Cube` |
-| errors | `LayoutError` (`RankMismatch`, `IndexOutOfRange`, `NotDivisible`, `EmptyLayout`), `message` |
+| ragged | `Ragged` (`from_offsets`, `from_lengths`, `from_rows`, `row`, `slice_rows`, `row_sums`, `row_means`, `map_values`, `to_padded`), `NestedRagged` (`new`, `depth`, `outer_len`, `level_offsets`, `flatten_one`, `flatten_all`, `to_ragged`) |
 
 Additional subpackages:
 
 | Package | Interface |
 |:--|:--|
 | `moonvec/fft` | `fft`, `ifft`, `rfft`, `irfft`, `fft2`, `ifft2`, `fftfreq`, `rfftfreq` |
-| `moonvec/sparse` | `Coo`, `Csr`, `Csc`, `spmv`, `spmm`, `transpose`, `amd`, `ldlt_solve`, `cg`, `gmres` |
-| `moonvec/interp` | `linear`, `Spline`, `pchip`, `bary`, `bilinear` |
+| `moonvec/sparse` | `Coo`, `Csr`, `Csc`, `spmv`, `spmm`, `residual_f128`, `transpose`, `Ordering`, `order`, `amd`, `camd`, `colamd`, `csymamd`, `nested_dissection`, `etree`, `postorder`, `SymbolicAnalysis`, `FactorKind`, `NumericFactor`, `ldlt_solve`, `cg`, `gmres`, `bicgstab`, `refine_solve` |
+| `moonvec/interp` | `linear`, `Spline`, `pchip`, `bary`, `bilinear`, `BSpline`, `Chebyshev` |
 | `moonvec/quad` | `trapz`, `simpson`, `romberg`, `gauss_leg`, `quad`, `diff`, `grad` |
 | `moonvec/dist` | `dot`, `l2`, `l2_sq`, `l1`, `cos`, `hamming`, `jaccard`, `cdist`, `pdist` |
 | `moonvec/index` | `Metric` (`L2`, `Cos`, `Dot`), `Flat`, `KdTree`, `Hnsw`, `IvfPq` |
@@ -374,11 +365,13 @@ false, and `equal_nan` is there for when you want the other answer. A sort puts 
 **Complex numbers are ordered lexicographically.** `less`, `greater` and their neighbours compare the
 real part first and the imaginary part when the real parts agree, which is what NumPy does.
 
-## Consistency
+## Conformance
 
-The behaviour of this library is compared against NumPy 2.5.4 on fixed inputs.
-`scripts/gen_vectors.py` writes the inputs and NumPy's answers as raw little-endian bytes; the test
-suite replays them and compares element by element, including the dtype of the answer.
+The behaviour of this library is compared against NumPy 2.x and SciPy in two layers: 2 588 fixed
+golden vectors in `src/vectors_data_wbtest.mbt`, plus live differential checks in
+`scripts/check_conformance.py` (`conformance` CI job) covering `einsum`, `dot_general`,
+`solve_triangular`, `solve_batched`, `pinv`, `expm`, `sparse` (`Sid` KKT + `F128` refinement),
+`BSpline` (values and derivatives), `Chebyshev`, `rfft`, `Bf16`, and `ragged`.
 
 | Group | Cases | Passing |
 |:--|--:|--:|

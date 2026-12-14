@@ -13,9 +13,7 @@ test "broadcasting aligns the shapes from the right" {
 
 ///|
 test "broadcasting refuses shapes that cannot meet" {
-  let refused : Result[Array[Int32], VecError] = Ok(
-    broadcast_shape([2, 3], [4]),
-  ) catch {
+  let refused : Result[Array[Int32], Refused] = Ok(broadcast_shape([2, 3], [4])) catch {
     error => Err(error)
   }
   assert_eq(refused is Err(ShapeMismatch(_)), true)
@@ -104,7 +102,7 @@ test "arithmetic on integers wraps at the width of the dtype" {
 test "an integer division by zero is refused" {
   let ones = from_numbers([Signed(1L)], [1], dtype=I32)
   let zeros_array = zeros([1], dtype=I32)
-  let refused : Result[Unit, VecError] = try {
+  let refused : Result[Unit, Refused] = try {
     ignore(floor_divide(ones, zeros_array))
     Ok(())
   } catch {

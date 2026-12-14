@@ -1,0 +1,8 @@
+import {
+  "moonbitstack/moonvec" @vec,
+  "moonbitstack/moonvec/ragged",
+  "moonbitstack/moonvec/sparse",
+  "moonbitstack/moonvec/interp",
+}
+
+pkgtype(kind: "executable")

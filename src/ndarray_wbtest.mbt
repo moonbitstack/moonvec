@@ -37,9 +37,9 @@ test "elements are read and written by index" {
 }
 
 ///|
-/// True when the body raises a `VecError`, which is how a test checks a refusal.
-fn refused(body : () -> Unit raise VecError) -> Bool {
-  let outcome : Result[Unit, VecError] = try {
+/// True when the body raises a `Refused`, which is how a test checks a refusal.
+fn refused(body : () -> Unit raise Refused) -> Bool {
+  let outcome : Result[Unit, Refused] = try {
     body()
     Ok(())
   } catch {
@@ -51,8 +51,8 @@ fn refused(body : () -> Unit raise VecError) -> Bool {
 ///|
 test "an index outside the shape is refused" {
   let a = zeros([2, 2])
-  assert_eq(refused(fn() raise VecError { ignore(a.at([2, 0])) }), true)
-  assert_eq(refused(fn() raise VecError { ignore(a.at([0, 0, 0])) }), true)
+  assert_eq(refused(fn() raise Refused { ignore(a.at([2, 0])) }), true)
+  assert_eq(refused(fn() raise Refused { ignore(a.at([0, 0, 0])) }), true)
 }
 
 ///|
@@ -127,7 +127,7 @@ test "reshape infers one dimension written as -1" {
 ///|
 test "reshape refuses a size that does not fit" {
   let a = zeros([2, 3])
-  assert_eq(refused(fn() raise VecError { ignore(reshape(a, [4, 2])) }), true)
+  assert_eq(refused(fn() raise Refused { ignore(reshape(a, [4, 2])) }), true)
 }
 
 ///|

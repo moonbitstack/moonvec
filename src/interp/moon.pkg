@@ -1,1 +1,4 @@
-// 1D/2D interpolation: linear, cubic spline, PCHIP, barycentric Lagrange, bilinear.
+import {
+  "moonbitstack/moonvec" @v,
+  "moonbitlang/core/math",
+}

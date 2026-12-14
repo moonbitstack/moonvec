@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guide — Numerical MoonBit Library</title>
 <meta name="description" content="A progressive guide to moonvec: arrays, views, broadcasting, reductions, products, linear algebra and layouts.">
-<meta name="moonbit-imports" content='"moonbitstack/moonvec" @moonvec, "moonbitstack/moonvec/linalg" @linalg, "moonbitstack/moonvec/cute" @cute'>
+<meta name="moonbit-imports" content='"moonbitstack/moonvec" @moonvec, "moonbitstack/moonvec/linalg" @linalg, "moonbitstack/moonvec/ragged" @ragged'>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,7 +79,7 @@
         <li><a href="#reductions"><span class="n">04</span>Reductions</a></li>
         <li><a href="#products"><span class="n">05</span>Products</a></li>
         <li><a href="#linear-algebra"><span class="n">06</span>Linear algebra</a></li>
-        <li><a href="#layouts"><span class="n">07</span>Layouts</a></li>
+        <li><a href="#ragged"><span class="n">07</span>Ragged arrays</a></li>
       </ol>
     </nav>
 
@@ -101,7 +101,7 @@
           <pre data-lang="mbt"><code>import {
   "moonbitstack/moonvec" @moonvec,
   "moonbitstack/moonvec/linalg" @linalg,
-  "moonbitstack/moonvec/cute" @cute,
+  "moonbitstack/moonvec/ragged" @ragged,
 }</code></pre>
         </figure>
         <div class="note"><strong>Four targets.</strong> Everything in the guide runs on wasm, wasm-gc,
@@ -200,7 +200,7 @@ float64</pre>
         <div class="figure-stack">
           <figure class="code-figure">
             <div class="code-head"><span class="code-title">moonbit</span><button class="copy" type="button">Copy</button></div>
-            <pre data-lang="mbt"><code>let refusal : Result[@moonvec.NDArray, @moonvec.VecError] = try {
+            <pre data-lang="mbt"><code>let refusal : Result[@moonvec.NDArray, @moonvec.Refused] = try {
   Ok(@moonvec.add(@moonvec.zeros([2, 3]), @moonvec.zeros([4])))
 } catch {
   error => Err(error)
@@ -312,34 +312,22 @@ array([3.6180339887498945, 1.3819660112501049], dtype=float64)
           so that <code>u · diag(s) · vt</code> rebuilds the matrix.</p>
       </section>
 
-      <section class="step" id="layouts">
+      <section class="step" id="ragged">
         <p class="section-index">[7]</p>
-        <h2>Describe a tile</h2>
-        <p>A layout is a length and a stride, or a tuple of layouts. It holds no data. Once it can name
-          an offset, an array view can use that offset directly — which is how a tiled kernel addresses
-          its block without copying it out.</p>
+        <h2>Ragged and einsum</h2>
+        <p><code>moonvec/ragged</code> holds variable-length rows in one flat <code>NDArray</code>
+          with zero-copy <code>row</code> views, while <code>einsum</code> contracts arbitrary axes.</p>
         <div class="figure-stack">
           <figure class="code-figure">
             <div class="code-head"><span class="code-title">moonbit</span><button class="copy" type="button">Copy</button></div>
-            <pre data-lang="mbt"><code>let layout = @cute.compact([2, 3])
-println(layout.to_string())
-println(layout.offset([1, 2]).to_string())
-let (tile, tiles) = @cute.compact([6]).divide(tile=3)
-println(tile.to_string() + " / " + tiles.to_string())
-let buffer = @moonvec.arange(start=0.0, stop=12.0)
-let view = @moonvec.NDArray::new(buffer=buffer.buffer(), shape=[4], strides=[1], offset=layout.offset([1, 1]))
-println(view.to_string())</code></pre>
+            <pre data-lang="mbt"><code>let r = @ragged.Ragged::from_rows([[1.0, 2.0], [], [3.0, 4.0, 5.0]])
+println(r.row_sums().to_string())
+let a = @moonvec.matrix([[1.0, 2.0], [3.0, 4.0]])
+println(@moonvec.einsum("ii->", [a]).to_string())</code></pre>
           </figure>
-          <pre class="output scroller"><span class="label">output</span>(_2:_3, _3:_1)
-5
-(_3:_1) / (_2:_3)
-array([4.0, 5.0, 6.0, 7.0], dtype=float64)</pre>
+          <pre class="output scroller"><span class="label">output</span>array([3.0, 0.0, 12.0], dtype=float64)
+array(5.0, dtype=float64)</pre>
         </div>
-        <p><code>compact</code> turns a shape into the row-major layout for it, printed as
-          <code>size:stride</code> modes. <code>divide</code> splits the leading mode into a tile and a
-          tile index, so <code>tile</code> is the shape of one block and <code>tiles</code> is the shape
-          of the grid of blocks. The view reads four elements starting at offset 4 without owning
-          them.</p>
       </section>
 
       <section class="step" id="fft-sparse">

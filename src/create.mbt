@@ -6,7 +6,7 @@
 pub fn zeros(
   shape : Array[Int32],
   dtype~ : DType = F64,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   filled(shape, Boolean(false), dtype)
 }
 
@@ -15,7 +15,7 @@ pub fn zeros(
 pub fn ones(
   shape : Array[Int32],
   dtype~ : DType = F64,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   filled(shape, Number::cast(Signed(1L), dtype), dtype)
 }
 
@@ -25,7 +25,7 @@ pub fn full(
   shape : Array[Int32],
   value : Number,
   dtype~ : DType = F64,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   filled(shape, value.cast(dtype), dtype)
 }
 
@@ -36,7 +36,7 @@ pub fn full_like(
   prototype : NDArray,
   value : Number,
   dtype? : DType,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let dtype = match dtype {
     Some(dtype) => dtype
     None => prototype.dtype()
@@ -46,16 +46,13 @@ pub fn full_like(
 
 ///|
 /// The common body of the `*_like` constructors.
-pub fn zeros_like(
-  prototype : NDArray,
-  dtype? : DType,
-) -> NDArray raise VecError {
+pub fn zeros_like(prototype : NDArray, dtype? : DType) -> NDArray raise Refused {
   full_like(prototype, Boolean(false), dtype?)
 }
 
 ///|
 /// An array of ones shaped like `prototype`.
-pub fn ones_like(prototype : NDArray, dtype? : DType) -> NDArray raise VecError {
+pub fn ones_like(prototype : NDArray, dtype? : DType) -> NDArray raise Refused {
   full_like(prototype, Signed(1L), dtype?)
 }
 
@@ -64,7 +61,7 @@ fn filled(
   shape : Array[Int32],
   value : Number,
   dtype : DType,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let out = alloc(shape, dtype)
   out.buffer.fill(value)
   out
@@ -81,7 +78,7 @@ pub fn arange(
   stop~ : Double,
   step~ : Double = 1.0,
   dtype~ : DType = F64,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   if step == 0.0 {
     raise Domain(message="arange needs a step that is not zero")
   }
@@ -114,7 +111,7 @@ pub fn linspace(
   num~ : Int32 = 50,
   endpoint~ : Bool = true,
   dtype~ : DType = F64,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   if num < 0 {
     raise Domain(message="linspace needs a count that is not negative")
   }
@@ -147,7 +144,7 @@ pub fn eye(
   m? : Int32,
   k~ : Int32 = 0,
   dtype~ : DType = F64,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let columns = match m {
     Some(m) => m
     None => n
@@ -171,7 +168,7 @@ pub fn from_numbers(
   values : Array[Number],
   shape : Array[Int32],
   dtype? : DType,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let count = element_count(shape)
   if count != values.length() {
     raise ShapeMismatch(want=shape, got=[values.length()])
@@ -193,7 +190,7 @@ pub fn from_doubles(
   values : Array[Double],
   shape : Array[Int32],
   dtype~ : DType = F64,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let count = element_count(shape)
   if count != values.length() {
     raise ShapeMismatch(want=shape, got=[values.length()])
@@ -210,7 +207,7 @@ pub fn from_doubles(
 pub fn array(
   values : Array[Double],
   dtype~ : DType = F64,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   from_doubles(values, [values.length()], dtype~)
 }
 
@@ -219,7 +216,7 @@ pub fn array(
 pub fn matrix(
   rows : Array[Array[Double]],
   dtype~ : DType = F64,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let height = rows.length()
   let width = if height == 0 { 0 } else { rows[0].length() }
   let flat : Array[Double] = []
@@ -240,8 +237,38 @@ pub fn from_bytes(
   bytes : Bytes,
   shape : Array[Int32],
   dtype~ : DType,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let buffer = Buffer::from_bytes(bytes, dtype~)
+  let count = element_count(shape)
+  if buffer.len() != count {
+    raise ShapeMismatch(want=shape, got=[buffer.len()])
+  }
+  NDArray::new(buffer~, shape~)
+}
+
+///|
+/// A zero-copy read-only array over a `BytesView`.
+pub fn from_bytes_view(
+  bytes : BytesView,
+  shape : Array[Int32],
+  dtype~ : DType,
+) -> NDArray raise Refused {
+  let buffer = Buffer::from_bytes_view(bytes, dtype~)
+  let count = element_count(shape)
+  if buffer.len() != count {
+    raise ShapeMismatch(want=shape, got=[buffer.len()])
+  }
+  NDArray::new(buffer~, shape~)
+}
+
+///|
+/// A zero-copy mutable array over a `MutByteSlice`.
+pub fn from_mut_byte_slice(
+  slice : @slice.MutByteSlice,
+  shape : Array[Int32],
+  dtype~ : DType,
+) -> NDArray raise Refused {
+  let buffer = Buffer::from_mut_byte_slice(slice, dtype~)
   let count = element_count(shape)
   if buffer.len() != count {
     raise ShapeMismatch(want=shape, got=[buffer.len()])

@@ -14,13 +14,16 @@ test "every dtype reports its width and its name" {
     U32,
     U64,
     F16,
+    Bf16,
+    F8E4M3,
+    F8E5M2,
     F32,
     F64,
     C64,
     C128,
   ]
   let widths = dtypes.map(fn(dtype) { dtype.item_size() })
-  assert_eq(widths, [1, 1, 2, 4, 8, 1, 2, 4, 8, 2, 4, 8, 8, 16])
+  assert_eq(widths, [1, 1, 2, 4, 8, 1, 2, 4, 8, 2, 2, 1, 1, 4, 8, 8, 16])
   for dtype in dtypes {
     assert_eq(DType::parse(dtype.name()), Some(dtype))
   }
@@ -34,6 +37,9 @@ test "the dtype classes are mutually exclusive" {
   assert_eq(U32.is_signed(), false)
   assert_eq(I32.is_signed(), true)
   assert_eq(F32.is_float(), true)
+  assert_eq(Bf16.is_float(), true)
+  assert_eq(F8E4M3.is_float(), true)
+  assert_eq(F8E5M2.is_float(), true)
   assert_eq(C64.is_float(), false)
   assert_eq(C64.is_complex(), true)
   assert_eq(F64.is_exact(), false)
@@ -53,6 +59,9 @@ test "promotion is symmetric and covers the pairs that widen" {
     U32,
     U64,
     F16,
+    Bf16,
+    F8E4M3,
+    F8E5M2,
     F32,
     F64,
     C64,
@@ -69,6 +78,9 @@ test "promotion is symmetric and covers the pairs that widen" {
   assert_eq(promote(F32, I32), F64)
   assert_eq(promote(C64, F64), C128)
   assert_eq(promote(Bool, Bool), Bool)
+  assert_eq(promote(Bf16, F16), F32)
+  assert_eq(promote(F8E4M3, F8E5M2), F16)
+  assert_eq(promote(Bf16, F8E4M3), Bf16)
 }
 
 ///|

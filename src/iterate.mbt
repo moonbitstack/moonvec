@@ -10,7 +10,7 @@
 pub fn broadcast_shape(
   left : Array[Int32],
   right : Array[Int32],
-) -> Array[Int32] raise VecError {
+) -> Array[Int32] raise Refused {
   let ndim = if left.length() > right.length() {
     left.length()
   } else {
@@ -72,8 +72,8 @@ pub fn broadcast_strides(
 /// per element, so a strided or reversed view costs one addition per axis crossed.
 pub fn for_each_offset(
   array : NDArray,
-  body : (Int32) -> Unit raise VecError,
-) -> Unit raise VecError {
+  body : (Int32) -> Unit raise Refused,
+) -> Unit raise Refused {
   let ndim = array.shape.length()
   if ndim == 0 {
     body(array.offset)
@@ -190,8 +190,8 @@ fn plan_loop(
 /// Runs the body once per contiguous run, with the operand offsets at the start of that run.
 fn Plan::run(
   self : Plan,
-  body : (Array[Int32], Int32) -> Unit raise VecError,
-) -> Unit raise VecError {
+  body : (Array[Int32], Int32) -> Unit raise Refused,
+) -> Unit raise Refused {
   // An empty axis means there is no element to visit; without this the loop body would still run
   // once, on a run of length zero, and read the first element of an empty buffer.
   if self.run == 0 {

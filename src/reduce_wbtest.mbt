@@ -23,7 +23,7 @@ test "keepdims leaves the reduced axis with length one" {
 ///|
 test "an axis outside the array is refused" {
   let matrix = zeros([2, 3])
-  let refused : Result[Unit, VecError] = try {
+  let refused : Result[Unit, Refused] = try {
     ignore(sum(matrix, axis=2))
     Ok(())
   } catch {
@@ -40,7 +40,7 @@ test "summing nothing gives the identity, but the smallest of nothing is refused
   assert_eq(all(empty).item(), Boolean(true))
   assert_eq(any(empty).item(), Boolean(false))
   assert_eq(sum(empty, axis=0).to_doubles(), [0.0, 0.0, 0.0])
-  let refused : Result[Unit, VecError] = try {
+  let refused : Result[Unit, Refused] = try {
     ignore(min(empty, axis=0))
     Ok(())
   } catch {
@@ -73,7 +73,7 @@ test "a variance removes the degrees of freedom asked for" {
   assert_eq(variance(values).item(), Real(1.25))
   assert_eq(variance(values, ddof=1).item(), Real(5.0 / 3.0))
   assert_eq(std(values).item(), Real(1.25.sqrt()))
-  let refused : Result[Unit, VecError] = try {
+  let refused : Result[Unit, Refused] = try {
     ignore(variance(values, ddof=4))
     Ok(())
   } catch {

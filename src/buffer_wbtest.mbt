@@ -14,6 +14,9 @@ test "every dtype survives a write and a read" {
     (U32, Unsigned(4000000000UL)),
     (U64, Unsigned(18446744073709551615UL)),
     (F16, Real(1.5)),
+    (Bf16, Real(1.5)),
+    (F8E4M3, Real(1.5)),
+    (F8E5M2, Real(1.5)),
     (F32, Real(0.25)),
     (F64, Real(-2.5)),
     (C64, complex_number(1.5, -2.5)),
@@ -67,7 +70,7 @@ test "a buffer round-trips through its bytes" {
 ///|
 test "a byte count that is not a whole number of elements is refused" {
   let bytes = Bytes::from_array([b'\x00', b'\x01', b'\x02'])
-  let refused : Result[Unit, VecError] = try {
+  let refused : Result[Unit, Refused] = try {
     let _ = Buffer::from_bytes(bytes, dtype=I16)
     Ok(())
   } catch {
@@ -79,7 +82,7 @@ test "a byte count that is not a whole number of elements is refused" {
 ///|
 test "reading past the end of a buffer is refused" {
   let buffer = Buffer::new(dtype=F64, len=2)
-  let refused : Result[Unit, VecError] = try {
+  let refused : Result[Unit, Refused] = try {
     ignore(buffer.read(2))
     Ok(())
   } catch {
@@ -93,4 +96,29 @@ test "filling a buffer sets every element" {
   let buffer = Buffer::new(dtype=I8, len=4)
   buffer.fill(Signed(-2L))
   assert_eq(buffer.read(3), Signed(-2L))
+}
+
+///|
+test "zero-copy bytes_view is read-only and zero-copy mut_byte_slice mutates in place" {
+  let raw = Bytes::from_array([
+    b'\x00', b'\x00', b'\x80', b'\x3f', b'\x00', b'\x00', b'\x00', b'\x40',
+  ])
+  let ro = from_bytes_view(raw[:], [2], dtype=F32)
+  assert_eq(ro.buffer().is_read_only(), true)
+  assert_eq(ro.to_doubles(), [1.0, 2.0])
+  assert_eq(ro.byte_offset(), 0)
+  assert_eq(ro.byte_strides(), [4])
+  assert_eq(ro.as_bytes_view().length(), 8)
+  let ro_write : Result[Unit, Refused] = try {
+    ro.set_at([0], Real(5.0))
+    Ok(())
+  } catch {
+    e => Err(e)
+  }
+  assert_eq(ro_write is Err(Domain(_)), true)
+  let mut_slice = @slice.MutByteSlice::from_bytes(raw[:])
+  let rw = from_mut_byte_slice(mut_slice, [2], dtype=F32)
+  rw.set_at([1], Real(9.0))
+  assert_eq(mut_slice.get_f32(4, order=@fixed.Little).to_double(), 9.0)
+  assert_eq(rw.tensor_layout().byte_strides, [4])
 }

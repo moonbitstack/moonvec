@@ -3,192 +3,124 @@
 
 ///|
 /// Elementwise sum; the two shapes broadcast.
-pub fn add(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  binary_with(a, b, Add, pick_kernel(kernel))
+pub fn add(a : NDArray, b : NDArray) -> NDArray raise Refused {
+  binary_with(a, b, Add)
 }
 
 ///|
 /// Elementwise difference.
-pub fn subtract(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  binary_with(a, b, Subtract, pick_kernel(kernel))
+pub fn subtract(a : NDArray, b : NDArray) -> NDArray raise Refused {
+  binary_with(a, b, Subtract)
 }
 
 ///|
 /// Elementwise product.
-pub fn multiply(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  binary_with(a, b, Multiply, pick_kernel(kernel))
+pub fn multiply(a : NDArray, b : NDArray) -> NDArray raise Refused {
+  binary_with(a, b, Multiply)
 }
 
 ///|
 /// True division: two integer arrays give `float64`, so `1 / 2` is `0.5` rather than `0`.
-pub fn divide(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  binary_with(a, b, Divide, pick_kernel(kernel))
+pub fn divide(a : NDArray, b : NDArray) -> NDArray raise Refused {
+  binary_with(a, b, Divide)
 }
 
 ///|
 /// Division rounded towards negative infinity; both operands keep their integer type.
-pub fn floor_divide(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  binary_with(a, b, FloorDivide, pick_kernel(kernel))
+pub fn floor_divide(a : NDArray, b : NDArray) -> NDArray raise Refused {
+  binary_with(a, b, FloorDivide)
 }
 
 ///|
 /// The remainder with the sign of the divisor, so `-3 % 2` is `1`.
-pub fn remainder(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  binary_with(a, b, Remainder, pick_kernel(kernel))
+pub fn remainder(a : NDArray, b : NDArray) -> NDArray raise Refused {
+  binary_with(a, b, Remainder)
 }
 
 ///|
 /// The same as `remainder`, under the name Python uses for the operator.
-pub fn mod(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  binary_with(a, b, Remainder, pick_kernel(kernel))
+pub fn mod(a : NDArray, b : NDArray) -> NDArray raise Refused {
+  binary_with(a, b, Remainder)
 }
 
 ///|
 /// Elementwise power; an integer base with a negative integer exponent is refused.
-pub fn power(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  binary_with(a, b, Power, pick_kernel(kernel))
+pub fn power(a : NDArray, b : NDArray) -> NDArray raise Refused {
+  binary_with(a, b, Power)
 }
 
 ///|
 /// Elementwise larger of the two; a NaN on either side gives NaN.
-pub fn maximum(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  binary_with(a, b, Maximum, pick_kernel(kernel))
+pub fn maximum(a : NDArray, b : NDArray) -> NDArray raise Refused {
+  binary_with(a, b, Maximum)
 }
 
 ///|
 /// Elementwise smaller of the two; a NaN on either side gives NaN.
-pub fn minimum(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  binary_with(a, b, Minimum, pick_kernel(kernel))
+pub fn minimum(a : NDArray, b : NDArray) -> NDArray raise Refused {
+  binary_with(a, b, Minimum)
 }
 
 ///|
 /// Elementwise arctangent of `a / b`, choosing the quadrant from both signs.
-pub fn arctan2(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
+pub fn arctan2(a : NDArray, b : NDArray) -> NDArray raise Refused {
   let dtype = math_dtype(promote(a.dtype(), b.dtype()))
-  binary_map(a, b, dtype, dtype, ArcTangent2, pick_kernel(kernel))
+  binary_map(a, b, dtype, dtype, ArcTangent2)
 }
 
 ///|
 /// Elementwise `sqrt(a * a + b * b)`, without the overflow the naive form has.
-pub fn hypot(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
+pub fn hypot(a : NDArray, b : NDArray) -> NDArray raise Refused {
   let dtype = math_dtype(promote(a.dtype(), b.dtype()))
-  binary_map(a, b, dtype, dtype, Hypotenuse, pick_kernel(kernel))
+  binary_map(a, b, dtype, dtype, Hypotenuse)
 }
 
 ///|
 /// Elementwise bitwise and; both operands must be integers.
-pub fn bitwise_and(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  binary_with(a, b, BitAnd, pick_kernel(kernel))
+pub fn bitwise_and(a : NDArray, b : NDArray) -> NDArray raise Refused {
+  binary_with(a, b, BitAnd)
 }
 
 ///|
 /// Elementwise bitwise or; both operands are read as integers.
-pub fn bitwise_or(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  binary_with(a, b, BitOr, pick_kernel(kernel))
+pub fn bitwise_or(a : NDArray, b : NDArray) -> NDArray raise Refused {
+  binary_with(a, b, BitOr)
 }
 
 ///|
 /// Elementwise bitwise exclusive or; both operands are read as integers.
-pub fn bitwise_xor(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  binary_with(a, b, BitXor, pick_kernel(kernel))
+pub fn bitwise_xor(a : NDArray, b : NDArray) -> NDArray raise Refused {
+  binary_with(a, b, BitXor)
 }
 
 ///|
 /// Elementwise left shift, with the second array as the count.
-pub fn left_shift(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  binary_with(a, b, LeftShift, pick_kernel(kernel))
+pub fn left_shift(a : NDArray, b : NDArray) -> NDArray raise Refused {
+  binary_with(a, b, LeftShift)
 }
 
 ///|
 /// Elementwise right shift, with the second array as the count.
-pub fn right_shift(
-  a : NDArray,
-  b : NDArray,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  binary_with(a, b, RightShift, pick_kernel(kernel))
+pub fn right_shift(a : NDArray, b : NDArray) -> NDArray raise Refused {
+  binary_with(a, b, RightShift)
 }
 
 ///|
 /// Elementwise negation.
-pub fn negative(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
+pub fn negative(a : NDArray) -> NDArray raise Refused {
   let dtype = a.dtype()
-  unary_map(a, dtype, dtype, Negate, pick_kernel(kernel))
+  unary_map(a, dtype, dtype, Negate)
 }
 
 ///|
 /// A copy with every value's sign flipped, which for `bool` gives `-1` for true.
-pub fn positive(a : NDArray) -> NDArray raise VecError {
+pub fn positive(a : NDArray) -> NDArray raise Refused {
   a.copy()
 }
 
 ///|
 /// The magnitude; a complex array answers in its real dtype.
-pub fn absolute(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
+pub fn absolute(a : NDArray) -> NDArray raise Refused {
   let out_dtype = if a.dtype().is_complex() {
     if a.dtype() == C64 {
       F32
@@ -198,35 +130,35 @@ pub fn absolute(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
   } else {
     a.dtype()
   }
-  unary_map(a, a.dtype(), out_dtype, Absolute, pick_kernel(kernel))
+  unary_map(a, a.dtype(), out_dtype, Absolute)
 }
 
 ///|
 /// The magnitude of a real array, as floating point; the same as `absolute` for floats.
-pub fn fabs(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
+pub fn fabs(a : NDArray) -> NDArray raise Refused {
   let dtype = if a.dtype().is_float() { a.dtype() } else { F64 }
-  unary_map(a, dtype, dtype, Absolute, pick_kernel(kernel))
+  unary_map(a, dtype, dtype, Absolute)
 }
 
 ///|
 /// `-1`, `0` or `1` by sign; a complex argument gives the value divided by its magnitude.
-pub fn sign(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
+pub fn sign(a : NDArray) -> NDArray raise Refused {
   let dtype = a.dtype()
-  unary_map(a, dtype, dtype, Sign, pick_kernel(kernel))
+  unary_map(a, dtype, dtype, Sign)
 }
 
 ///|
 /// Elementwise square.
-pub fn square(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
+pub fn square(a : NDArray) -> NDArray raise Refused {
   let dtype = a.dtype()
-  unary_map(a, dtype, dtype, Square, pick_kernel(kernel))
+  unary_map(a, dtype, dtype, Square)
 }
 
 ///|
 /// Elementwise reciprocal, which for integers gives `float64`.
-pub fn reciprocal(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
+pub fn reciprocal(a : NDArray) -> NDArray raise Refused {
   let dtype = math_dtype(a.dtype())
-  unary_map(a, dtype, dtype, Reciprocal, pick_kernel(kernel))
+  unary_map(a, dtype, dtype, Reciprocal)
 }
 
 ///|
@@ -282,73 +214,45 @@ pub impl Neg for NDArray with fn neg(self) {
 ///|
 /// Adds a scalar to every element, keeping the array's dtype; `1` added to an `int8` array stays
 /// `int8`, because a scalar does not widen the array.
-pub fn add_scalar(
-  a : NDArray,
-  value : Double,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  scalar_operation(a, value, Add, kernel?)
+pub fn add_scalar(a : NDArray, value : Double) -> NDArray raise Refused {
+  scalar_operation(a, value, Add)
 }
 
 ///|
 /// Subtracts a scalar from every element, keeping the array's dtype.
-pub fn subtract_scalar(
-  a : NDArray,
-  value : Double,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  scalar_operation(a, value, Subtract, kernel?)
+pub fn subtract_scalar(a : NDArray, value : Double) -> NDArray raise Refused {
+  scalar_operation(a, value, Subtract)
 }
 
 ///|
 /// Multiplies every element by a scalar, keeping the array's dtype.
-pub fn multiply_scalar(
-  a : NDArray,
-  value : Double,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  scalar_operation(a, value, Multiply, kernel?)
+pub fn multiply_scalar(a : NDArray, value : Double) -> NDArray raise Refused {
+  scalar_operation(a, value, Multiply)
 }
 
 ///|
 /// Divides by a scalar; an integer array gives `float64`, as with `divide`.
-pub fn divide_scalar(
-  a : NDArray,
-  value : Double,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
+pub fn divide_scalar(a : NDArray, value : Double) -> NDArray raise Refused {
   let scalar = full(a.shape(), Real(value), dtype=a.dtype())
-  binary_with(a, scalar, Divide, pick_kernel(kernel))
+  binary_with(a, scalar, Divide)
 }
 
 ///|
 /// Raises every element to a scalar power, by the same rules as `power`.
-pub fn power_scalar(
-  a : NDArray,
-  value : Double,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  scalar_operation(a, value, Power, kernel?)
+pub fn power_scalar(a : NDArray, value : Double) -> NDArray raise Refused {
+  scalar_operation(a, value, Power)
 }
 
 ///|
 /// The larger of each element and a scalar, elementwise.
-pub fn maximum_scalar(
-  a : NDArray,
-  value : Double,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  scalar_operation(a, value, Maximum, kernel?)
+pub fn maximum_scalar(a : NDArray, value : Double) -> NDArray raise Refused {
+  scalar_operation(a, value, Maximum)
 }
 
 ///|
 /// The smaller of each element and a scalar, elementwise.
-pub fn minimum_scalar(
-  a : NDArray,
-  value : Double,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
-  scalar_operation(a, value, Minimum, kernel?)
+pub fn minimum_scalar(a : NDArray, value : Double) -> NDArray raise Refused {
+  scalar_operation(a, value, Minimum)
 }
 
 ///|
@@ -358,29 +262,23 @@ fn scalar_operation(
   a : NDArray,
   value : Double,
   op : BinaryOp,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let dtype = a.dtype()
   let scalar = full([], Real(value), dtype~)
-  binary_map(a, scalar, dtype, dtype, op, pick_kernel(kernel))
+  binary_map(a, scalar, dtype, dtype, op)
 }
 
 ///|
 /// Clamps every element into `[min, max]`; either bound may be left out, and the bounds broadcast
 /// like any other operand.
-pub fn clip(
-  a : NDArray,
-  min? : Double,
-  max? : Double,
-  kernel? : &Kernel,
-) -> NDArray raise VecError {
+pub fn clip(a : NDArray, min? : Double, max? : Double) -> NDArray raise Refused {
   let mut out = a
   match min {
-    Some(low) => out = maximum_scalar(out, low, kernel?)
+    Some(low) => out = maximum_scalar(out, low)
     None => ()
   }
   match max {
-    Some(high) => out = minimum_scalar(out, high, kernel?)
+    Some(high) => out = minimum_scalar(out, high)
     None => ()
   }
   out
@@ -393,7 +291,7 @@ pub fn select(
   condition : NDArray,
   x : NDArray,
   y : NDArray,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   if !condition.dtype().is_bool() {
     raise Domain(message="select needs a boolean array as its condition")
   }
@@ -413,7 +311,7 @@ pub fn select(
     ],
     [0, condition.offset(), x.offset(), y.offset()],
   )
-  plan.run(fn(bases, len) raise VecError {
+  plan.run(fn(bases, len) raise Refused {
     for i in 0..<len {
       let take_x = condition.buffer
         .read(bases[1] + i * plan.run_strides[1])

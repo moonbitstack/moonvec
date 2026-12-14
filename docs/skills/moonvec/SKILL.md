@@ -10,12 +10,13 @@ moon add moonbitstack/moonvec
 ```
 
 The array type and the elementwise functions come from `moonbitstack/moonvec`, with eight
-subpackages beside it: `linalg`, `cute`, `fft`, `sparse`, `interp`, `quad`, `dist`, and `index`.
+subpackages beside it: `linalg`, `ragged`, `fft`, `sparse`, `interp`, `quad`, `dist`, and `index`.
 
 ```moonbit
 import {
   "moonbitstack/moonvec" @moonvec,
   "moonbitstack/moonvec/linalg" @linalg,
+  "moonbitstack/moonvec/ragged" @ragged,
   "moonbitstack/moonvec/fft" @fft,
   "moonbitstack/moonvec/sparse" @sparse,
   "moonbitstack/moonvec/interp" @interp,
@@ -82,10 +83,10 @@ println(hnsw.search([0.9, 0.1], 1)[0].0)
 
 - A slice, a transpose and a reshape of a contiguous array are views over the same buffer. Writing
   through one changes the other. `copy`, `flatten`, `astype`, `take` and `mask` copy.
-- Every function that can fail raises `VecError`; match on it or let it propagate. The operator forms
+- Every function that can fail raises `Refused`; match on it or let it propagate. The operator forms
   (`+`, `-`, `*`, `/`, `%`) abort on a shape mismatch instead, because an operator cannot carry an
   error.
-- Integer arithmetic wraps; dividing an integer by zero raises `VecError.Domain`.
+- Integer arithmetic wraps; dividing an integer by zero raises `Refused.Domain`.
 - `where` is a keyword in MoonBit. The choice function is `select(condition, x, y)`.
 - A reduction without an axis returns a 0-dimensional array; read it with `item()`.
 - `matmul` and `dot` differ above two dimensions: `dot` contracts the last axis of the left operand

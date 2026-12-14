@@ -6,29 +6,37 @@ import {
 }
 
 // Values
-pub fn cholesky(@moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.VecError
+pub fn cholesky(@moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.Refused
 
-pub fn det(@moonvec.NDArray) -> Double raise @moonvec.VecError
+pub fn det(@moonvec.NDArray) -> Double raise @moonvec.Refused
 
-pub fn eigh(@moonvec.NDArray) -> (@moonvec.NDArray, @moonvec.NDArray) raise @moonvec.VecError
+pub fn eigh(@moonvec.NDArray) -> (@moonvec.NDArray, @moonvec.NDArray) raise @moonvec.Refused
 
-pub fn inv(@moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.VecError
+pub fn expm(@moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.Refused
 
-pub fn kron(@moonvec.NDArray, @moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.VecError
+pub fn inv(@moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.Refused
 
-pub fn lstsq(@moonvec.NDArray, @moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.VecError
+pub fn kron(@moonvec.NDArray, @moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.Refused
 
-pub fn matrix_norm(@moonvec.NDArray, order? : Norm) -> Double raise @moonvec.VecError
+pub fn lstsq(@moonvec.NDArray, @moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.Refused
 
-pub fn matrix_power(@moonvec.NDArray, exponent~ : Int32) -> @moonvec.NDArray raise @moonvec.VecError
+pub fn matrix_norm(@moonvec.NDArray, order? : Norm) -> Double raise @moonvec.Refused
 
-pub fn norm(@moonvec.NDArray, order? : Norm, axis? : Int32) -> @moonvec.NDArray raise @moonvec.VecError
+pub fn matrix_power(@moonvec.NDArray, exponent~ : Int32) -> @moonvec.NDArray raise @moonvec.Refused
 
-pub fn qr(@moonvec.NDArray) -> (@moonvec.NDArray, @moonvec.NDArray) raise @moonvec.VecError
+pub fn norm(@moonvec.NDArray, order? : Norm, axis? : Int32) -> @moonvec.NDArray raise @moonvec.Refused
 
-pub fn solve(@moonvec.NDArray, @moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.VecError
+pub fn pinv(@moonvec.NDArray, rcond? : Double) -> @moonvec.NDArray raise @moonvec.Refused
 
-pub fn svd(@moonvec.NDArray) -> (@moonvec.NDArray, @moonvec.NDArray, @moonvec.NDArray) raise @moonvec.VecError
+pub fn qr(@moonvec.NDArray) -> (@moonvec.NDArray, @moonvec.NDArray) raise @moonvec.Refused
+
+pub fn solve(@moonvec.NDArray, @moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.Refused
+
+pub fn solve_batched(@moonvec.NDArray, @moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.Refused
+
+pub fn solve_triangular(@moonvec.NDArray, @moonvec.NDArray, lower? : Bool, trans? : Bool, unit_diagonal? : Bool) -> @moonvec.NDArray raise @moonvec.Refused
+
+pub fn svd(@moonvec.NDArray) -> (@moonvec.NDArray, @moonvec.NDArray, @moonvec.NDArray) raise @moonvec.Refused
 
 // Errors
 

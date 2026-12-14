@@ -3,7 +3,7 @@
 
 ///|
 /// Runs one generated case: the operation name, with its parameters after colons, chooses the call.
-fn run_vector_case(case : VectorCase) -> Array[NDArray] raise VecError {
+fn run_vector_case(case : VectorCase) -> Array[NDArray] raise Refused {
   let pieces = case.op.split(":").collect().map(fn(piece) { piece.to_owned() })
   let operation = case.op.split(":").next().unwrap().to_owned()
   let parameters = pieces[1:].to_owned()

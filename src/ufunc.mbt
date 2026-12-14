@@ -2,15 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// The backend a caller gets when it does not name one.
-fn pick_kernel(kernel : &Kernel?) -> &Kernel {
-  match kernel {
-    Some(kernel) => kernel
-    None => cpu
-  }
-}
-
-///|
 /// Applies a binary operation over two arrays, broadcasting them to a common shape.
 ///
 /// `dtype` is the type the operands are read as — the promotion of their two dtypes — and
@@ -21,13 +12,12 @@ fn binary_map(
   dtype : DType,
   out_dtype : DType,
   op : BinaryOp,
-  kernel : &Kernel,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let shape = broadcast_shape(a.shape, b.shape)
   let out = alloc(shape, out_dtype)
   let plan = plan_elementwise(shape, [a, b])
-  plan.run(fn(bases, len) raise VecError {
-    kernel.binary(
+  plan.run(fn(bases, len) raise Refused {
+    exec_binary(
       op,
       dtype,
       a.buffer,
@@ -52,12 +42,11 @@ fn unary_map(
   dtype : DType,
   out_dtype : DType,
   op : UnaryOp,
-  kernel : &Kernel,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let out = alloc(a.shape, out_dtype)
   let plan = plan_elementwise(a.shape, [a])
-  plan.run(fn(bases, len) raise VecError {
-    kernel.unary(
+  plan.run(fn(bases, len) raise Refused {
+    exec_unary(
       op,
       dtype,
       a.buffer,
@@ -104,15 +93,14 @@ fn math_dtype(dtype : DType) -> DType {
 }
 
 ///|
-/// Runs a binary operation with broadcasting, promotion and the default kernel.
+/// Runs a binary operation with broadcasting and promotion.
 fn binary_with(
   a : NDArray,
   b : NDArray,
   op : BinaryOp,
-  kernel : &Kernel,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let dtype = arithmetic_dtype(a, b, op)
-  binary_map(a, b, dtype, dtype, op, kernel)
+  binary_map(a, b, dtype, dtype, op)
 }
 
 ///|
@@ -121,21 +109,16 @@ fn compare_with(
   a : NDArray,
   b : NDArray,
   op : BinaryOp,
-  kernel : &Kernel,
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let dtype = promote(a.dtype(), b.dtype())
-  binary_map(a, b, dtype, Bool, op, kernel)
+  binary_map(a, b, dtype, Bool, op)
 }
 
 ///|
 /// Runs a unary mathematical function at `math_dtype`.
-fn math_unary(
-  a : NDArray,
-  op : UnaryOp,
-  kernel : &Kernel,
-) -> NDArray raise VecError {
+fn math_unary(a : NDArray, op : UnaryOp) -> NDArray raise Refused {
   let dtype = math_dtype(a.dtype())
-  unary_map(a, dtype, dtype, op, kernel)
+  unary_map(a, dtype, dtype, op)
 }
 
 ///|
@@ -143,7 +126,7 @@ fn math_unary(
 pub fn broadcast(
   shape_a : Array[Int32],
   shape_b : Array[Int32],
-) -> Array[Int32] raise VecError {
+) -> Array[Int32] raise Refused {
   broadcast_shape(shape_a, shape_b)
 }
 
@@ -156,7 +139,7 @@ pub fn broadcast(
 pub fn broadcast_to(
   array : NDArray,
   shape : Array[Int32],
-) -> NDArray raise VecError {
+) -> NDArray raise Refused {
   let reached = broadcast_shape(array.shape, shape)
   if reached != shape {
     raise ShapeMismatch(want=array.shape, got=shape)

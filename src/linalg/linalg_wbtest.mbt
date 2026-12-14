@@ -7,7 +7,7 @@ fn close_to(
   actual : @v.NDArray,
   expected : @v.NDArray,
   tolerance : Double,
-) -> Bool raise @v.VecError {
+) -> Bool raise @v.Refused {
   if actual.shape() != expected.shape() {
     return false
   }
@@ -27,7 +27,7 @@ fn close_to(
 fn largest_difference(
   actual : @v.NDArray,
   expected : @v.NDArray,
-) -> Double raise @v.VecError {
+) -> Double raise @v.Refused {
   let left = actual.to_doubles()
   let right = expected.to_doubles()
   let mut worst = 0.0
@@ -58,7 +58,7 @@ test "solving a system with several right-hand sides" {
 test "a singular system is refused" {
   let a = @v.matrix([[1.0, 2.0], [2.0, 4.0]])
   let b = @v.from_doubles([1.0, 1.0], [2])
-  let refused : Result[Unit, @v.VecError] = try {
+  let refused : Result[Unit, @v.Refused] = try {
     let _ = solve(a, b)
     Ok(())
   } catch {
@@ -100,7 +100,7 @@ test "the Cholesky factor of a known matrix" {
 ///|
 test "Cholesky refuses a matrix that is not positive definite" {
   let a = @v.matrix([[1.0, 2.0], [2.0, 1.0]])
-  let refused : Result[Unit, @v.VecError] = try {
+  let refused : Result[Unit, @v.Refused] = try {
     let _ = cholesky(a)
     Ok(())
   } catch {
@@ -178,7 +178,7 @@ test "eigenvalues of a symmetric matrix arrive in order" {
 
 ///|
 /// Multiplies every element of `vector` by `factor`.
-fn lam(factor : Double, vector : @v.NDArray) -> @v.NDArray raise @v.VecError {
+fn lam(factor : Double, vector : @v.NDArray) -> @v.NDArray raise @v.Refused {
   @v.multiply_scalar(vector, factor)
 }
 
@@ -235,4 +235,30 @@ test "a norm along an axis keeps the other axes" {
   assert_eq(down.at([0]).to_double(), 3.0)
   let across = norm(a, axis=1)
   assert_eq(across.at([1]).to_double(), 4.0)
+}
+
+///|
+test "solve_triangular, solve_batched, pinv, and expm" {
+  let l = @v.matrix([[2.0, 0.0], [1.0, 3.0]])
+  let b = @v.array([4.0, 5.0])
+  let x_l = solve_triangular(l, b, lower=true)
+  assert_eq(close_to(x_l, @v.array([2.0, 1.0]), 1.0e-12), true)
+  let x_lt = solve_triangular(l, b, lower=true, trans=true)
+  assert_eq(close_to(@v.matmul(@v.transpose(l), x_lt), b, 1.0e-12), true)
+  let ba = @v.from_doubles([2.0, 0.0, 0.0, 4.0, 3.0, 1.0, 1.0, 2.0], [2, 2, 2])
+  let bb = @v.from_doubles([4.0, 8.0, 9.0, 8.0], [2, 2])
+  let bx = solve_batched(ba, bb)
+  assert_eq(bx.shape(), [2, 2])
+  assert_eq(close_to(bx, @v.matrix([[2.0, 2.0], [2.0, 3.0]]), 1.0e-12), true)
+  let tall = @v.matrix([[1.0, 0.0], [0.0, 2.0], [0.0, 0.0]])
+  let p = pinv(tall)
+  assert_eq(p.shape(), [2, 3])
+  assert_eq(close_to(@v.matmul(@v.matmul(tall, p), tall), tall, 1.0e-12), true)
+  let zero = @v.zeros([2, 2])
+  assert_eq(close_to(expm(zero), @v.eye(n=2), 1.0e-12), true)
+  let nilp = @v.matrix([[0.0, 2.0], [0.0, 0.0]])
+  assert_eq(
+    close_to(expm(nilp), @v.matrix([[1.0, 2.0], [0.0, 1.0]]), 1.0e-12),
+    true,
+  )
 }

@@ -3,161 +3,161 @@
 
 ///|
 /// Elementwise square root; a negative input gives NaN, as IEEE 754 says, rather than an error.
-pub fn sqrt(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Sqrt, pick_kernel(kernel))
+pub fn sqrt(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Sqrt)
 }
 
 ///|
 /// Elementwise cube root, defined for negative inputs too: `cbrt(-8)` is `-2`.
-pub fn cbrt(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Cbrt, pick_kernel(kernel))
+pub fn cbrt(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Cbrt)
 }
 
 ///|
 /// `e` raised to each element.
-pub fn exp(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Exp, pick_kernel(kernel))
+pub fn exp(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Exp)
 }
 
 ///|
 /// Two raised to each element.
-pub fn exp2(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Exp2, pick_kernel(kernel))
+pub fn exp2(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Exp2)
 }
 
 ///|
 /// `exp(a) - 1`, accurate near zero.
-pub fn expm1(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Expm1, pick_kernel(kernel))
+pub fn expm1(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Expm1)
 }
 
 ///|
 /// Natural logarithm; zero gives minus infinity and a negative input gives NaN.
-pub fn log(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Log, pick_kernel(kernel))
+pub fn log(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Log)
 }
 
 ///|
 /// Base-two logarithm, with the same treatment of non-positive input as `log`.
-pub fn log2(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Log2, pick_kernel(kernel))
+pub fn log2(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Log2)
 }
 
 ///|
 /// Base-ten logarithm, with the same treatment of non-positive input as `log`.
-pub fn log10(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Log10, pick_kernel(kernel))
+pub fn log10(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Log10)
 }
 
 ///|
 /// `log(1 + a)`, accurate near zero.
-pub fn log1p(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Log1p, pick_kernel(kernel))
+pub fn log1p(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Log1p)
 }
 
 ///|
 /// Sine of each element, in radians.
-pub fn sin(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Sin, pick_kernel(kernel))
+pub fn sin(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Sin)
 }
 
 ///|
 /// Cosine of each element, in radians.
-pub fn cos(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Cos, pick_kernel(kernel))
+pub fn cos(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Cos)
 }
 
 ///|
 /// Tangent of each element, in radians.
-pub fn tan(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Tan, pick_kernel(kernel))
+pub fn tan(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Tan)
 }
 
 ///|
 /// Inverse sine of each element, in radians; outside `[-1, 1]` it is NaN.
-pub fn arcsin(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, ArcSin, pick_kernel(kernel))
+pub fn arcsin(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, ArcSin)
 }
 
 ///|
 /// Inverse cosine of each element, in radians; outside `[-1, 1]` it is NaN.
-pub fn arccos(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, ArcCos, pick_kernel(kernel))
+pub fn arccos(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, ArcCos)
 }
 
 ///|
 /// Inverse tangent of each element, in radians.
-pub fn arctan(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, ArcTan, pick_kernel(kernel))
+pub fn arctan(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, ArcTan)
 }
 
 ///|
 /// Hyperbolic sine of each element.
-pub fn sinh(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Sinh, pick_kernel(kernel))
+pub fn sinh(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Sinh)
 }
 
 ///|
 /// Hyperbolic cosine of each element.
-pub fn cosh(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Cosh, pick_kernel(kernel))
+pub fn cosh(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Cosh)
 }
 
 ///|
 /// Hyperbolic tangent of each element.
-pub fn tanh(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Tanh, pick_kernel(kernel))
+pub fn tanh(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Tanh)
 }
 
 ///|
 /// Inverse hyperbolic sine of each element.
-pub fn arcsinh(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, ArcSinh, pick_kernel(kernel))
+pub fn arcsinh(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, ArcSinh)
 }
 
 ///|
 /// Inverse hyperbolic cosine of each element; below one it is NaN.
-pub fn arccosh(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, ArcCosh, pick_kernel(kernel))
+pub fn arccosh(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, ArcCosh)
 }
 
 ///|
 /// Inverse hyperbolic tangent of each element; outside `(-1, 1)` it is NaN.
-pub fn arctanh(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, ArcTanh, pick_kernel(kernel))
+pub fn arctanh(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, ArcTanh)
 }
 
 ///|
 /// Rounds down.
-pub fn floor(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Floor, pick_kernel(kernel))
+pub fn floor(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Floor)
 }
 
 ///|
 /// Rounds up.
-pub fn ceil(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Ceil, pick_kernel(kernel))
+pub fn ceil(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Ceil)
 }
 
 ///|
 /// Drops the fractional part, towards zero.
-pub fn trunc(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Trunc, pick_kernel(kernel))
+pub fn trunc(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Trunc)
 }
 
 ///|
 /// Rounds to the nearest integer with a tie going to the even one, the way IEEE 754 does.
-pub fn rint(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Rint, pick_kernel(kernel))
+pub fn rint(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Rint)
 }
 
 ///|
 /// Rounds to the nearest integer, a tie going away from zero; `round` in Python 3 goes to even, so
 /// this is `rint`'s sibling, not a replacement for it.
-pub fn round(a : NDArray) -> NDArray raise VecError {
+pub fn round(a : NDArray) -> NDArray raise Refused {
   let out = alloc(a.shape(), a.dtype())
   let mut at = 0
-  for_each_offset(a, fn(offset) raise VecError {
+  for_each_offset(a, fn(offset) raise Refused {
     out.buffer.write(
       at,
       Real(round_half_away(a.buffer.read(offset).to_double())),
@@ -169,32 +169,32 @@ pub fn round(a : NDArray) -> NDArray raise VecError {
 
 ///|
 /// Converts radians to degrees.
-pub fn degrees(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Degrees, pick_kernel(kernel))
+pub fn degrees(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Degrees)
 }
 
 ///|
 /// Converts degrees to radians.
-pub fn radians(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  math_unary(a, Radians, pick_kernel(kernel))
+pub fn radians(a : NDArray) -> NDArray raise Refused {
+  math_unary(a, Radians)
 }
 
 ///|
 /// The real part; a real array is returned as it is.
-pub fn real(a : NDArray) -> NDArray raise VecError {
+pub fn real(a : NDArray) -> NDArray raise Refused {
   match a.dtype() {
-    C64 => complex_part(a, F32, 0)
-    C128 => complex_part(a, F64, 0)
+    C64 => complex_part(a, F32, false)
+    C128 => complex_part(a, F64, false)
     _ => a.copy()
   }
 }
 
 ///|
 /// The imaginary part; a real array gives zeros.
-pub fn imag(a : NDArray) -> NDArray raise VecError {
+pub fn imag(a : NDArray) -> NDArray raise Refused {
   match a.dtype() {
-    C64 => complex_part(a, F32, 4)
-    C128 => complex_part(a, F64, 8)
+    C64 => complex_part(a, F32, true)
+    C128 => complex_part(a, F64, true)
     _ => zeros(a.shape(), dtype=a.dtype())
   }
 }
@@ -202,14 +202,14 @@ pub fn imag(a : NDArray) -> NDArray raise VecError {
 ///|
 /// The angle of each complex value in radians; a real array is `0` where positive and `pi` where
 /// negative.
-pub fn angle(a : NDArray) -> NDArray raise VecError {
+pub fn angle(a : NDArray) -> NDArray raise Refused {
   let out_dtype = if a.dtype() == C64 || a.dtype() == F32 { F32 } else { F64 }
   let out = alloc(a.shape(), out_dtype)
   let mut at = 0
-  for_each_offset(a, fn(offset) raise VecError {
+  for_each_offset(a, fn(offset) raise Refused {
     let value = a.buffer.read(offset)
     let radians = if a.dtype().is_complex() {
-      value.to_complex().arg()
+      c_arg(value.to_complex())
     } else if value.to_double() < 0.0 {
       3.141592653589793
     } else {
@@ -223,8 +223,8 @@ pub fn angle(a : NDArray) -> NDArray raise VecError {
 
 ///|
 /// Elementwise conjugate; a real array is returned as it is.
-pub fn conj(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
-  unary_map(a, a.dtype(), a.dtype(), Conjugate, pick_kernel(kernel))
+pub fn conj(a : NDArray) -> NDArray raise Refused {
+  unary_map(a, a.dtype(), a.dtype(), Conjugate)
 }
 
 ///|
@@ -232,18 +232,13 @@ pub fn conj(a : NDArray, kernel? : &Kernel) -> NDArray raise VecError {
 fn complex_part(
   a : NDArray,
   out_dtype : DType,
-  skew : Int32,
-) -> NDArray raise VecError {
+  imag_part : Bool,
+) -> NDArray raise Refused {
   let out = alloc(a.shape(), out_dtype)
-  let size = a.dtype().item_size()
   let mut at = 0
-  for_each_offset(a, fn(offset) raise VecError {
-    let at_bytes = offset * size + skew
-    let value = if out_dtype == F32 {
-      load_f32(a.buffer.data, at_bytes)
-    } else {
-      load_f64(a.buffer.data, at_bytes)
-    }
+  for_each_offset(a, fn(offset) raise Refused {
+    let c = a.buffer.read(offset).to_complex()
+    let value = if imag_part { c.im } else { c.re }
     out.buffer.write(at, Real(value))
     at = at + 1
   })
@@ -266,14 +261,14 @@ fn round_half_away(value : Double) -> Double {
 /// The special functions come from the mathematical library rather than being written again here, so
 /// they do not go through the kernel: they are one implementation, and a backend would have to match
 /// it exactly to be worth having.
-fn map_real(a : NDArray, f : (Double) -> Double) -> NDArray raise VecError {
+fn map_real(a : NDArray, f : (Double) -> Double) -> NDArray raise Refused {
   let dtype = math_dtype(a.dtype())
   if dtype.is_complex() {
     raise Domain(message="this function is not defined on complex numbers")
   }
   let out = alloc(a.shape(), dtype)
   let mut at = 0
-  for_each_offset(a, fn(offset) raise VecError {
+  for_each_offset(a, fn(offset) raise Refused {
     out.buffer.write(at, Real(f(a.buffer.read(offset).to_double())))
     at = at + 1
   })
@@ -282,7 +277,7 @@ fn map_real(a : NDArray, f : (Double) -> Double) -> NDArray raise VecError {
 
 ///|
 /// The gamma function, from the special-function library.
-pub fn gamma(a : NDArray) -> NDArray raise VecError {
+pub fn gamma(a : NDArray) -> NDArray raise Refused {
   map_real(a, fn(x) {
     if x.is_nan() {
       x
@@ -296,7 +291,7 @@ pub fn gamma(a : NDArray) -> NDArray raise VecError {
 
 ///|
 /// The natural logarithm of the absolute value of gamma, which stays finite where `gamma` overflows.
-pub fn lgamma(a : NDArray) -> NDArray raise VecError {
+pub fn lgamma(a : NDArray) -> NDArray raise Refused {
   map_real(a, fn(x) {
     if x.is_nan() || x == @double.infinity {
       x
@@ -308,13 +303,13 @@ pub fn lgamma(a : NDArray) -> NDArray raise VecError {
 
 ///|
 /// The logarithmic derivative of gamma.
-pub fn digamma(a : NDArray) -> NDArray raise VecError {
+pub fn digamma(a : NDArray) -> NDArray raise Refused {
   map_real(a, @special.digamma)
 }
 
 ///|
 /// The error function.
-pub fn erf(a : NDArray) -> NDArray raise VecError {
+pub fn erf(a : NDArray) -> NDArray raise Refused {
   map_real(a, fn(x) {
     if x.is_nan() {
       x
@@ -330,7 +325,7 @@ pub fn erf(a : NDArray) -> NDArray raise VecError {
 
 ///|
 /// The complementary error function, `1 - erf(x)`, accurate for large arguments.
-pub fn erfc(a : NDArray) -> NDArray raise VecError {
+pub fn erfc(a : NDArray) -> NDArray raise Refused {
   map_real(a, fn(x) {
     if x == @double.infinity {
       0.0
@@ -344,19 +339,19 @@ pub fn erfc(a : NDArray) -> NDArray raise VecError {
 
 ///|
 /// The inverse of the error function.
-pub fn erfinv(a : NDArray) -> NDArray raise VecError {
+pub fn erfinv(a : NDArray) -> NDArray raise Refused {
   map_real(a, @special.erfinv)
 }
 
 ///|
 /// The inverse of the complementary error function.
-pub fn erfcinv(a : NDArray) -> NDArray raise VecError {
+pub fn erfcinv(a : NDArray) -> NDArray raise Refused {
   map_real(a, @special.erfcinv)
 }
 
 ///|
 /// The beta function, elementwise over two broadcast operands.
-pub fn beta(a : NDArray, b : NDArray) -> NDArray raise VecError {
+pub fn beta(a : NDArray, b : NDArray) -> NDArray raise Refused {
   let dtype = math_dtype(promote(a.dtype(), b.dtype()))
   if dtype.is_complex() {
     raise Domain(message="beta is not defined on complex numbers")
@@ -372,7 +367,7 @@ pub fn beta(a : NDArray, b : NDArray) -> NDArray raise VecError {
     ],
     [0, a.offset(), b.offset()],
   )
-  plan.run(fn(bases, len) raise VecError {
+  plan.run(fn(bases, len) raise Refused {
     for i in 0..<len {
       let left = a.buffer.read(bases[1] + i * plan.run_strides[1]).to_double()
       let right = b.buffer.read(bases[2] + i * plan.run_strides[2]).to_double()
@@ -387,30 +382,30 @@ pub fn beta(a : NDArray, b : NDArray) -> NDArray raise VecError {
 
 ///|
 /// The Riemann zeta function.
-pub fn zeta(a : NDArray) -> NDArray raise VecError {
+pub fn zeta(a : NDArray) -> NDArray raise Refused {
   map_real(a, @special.zeta)
 }
 
 ///|
 /// The Bessel function of the first kind of order `order`.
-pub fn bessel_j(order~ : Double, a : NDArray) -> NDArray raise VecError {
+pub fn bessel_j(order~ : Double, a : NDArray) -> NDArray raise Refused {
   map_real(a, fn(x) { @special.bessel_j(order, x) })
 }
 
 ///|
 /// The Bessel function of the second kind of order `order`.
-pub fn bessel_y(order~ : Double, a : NDArray) -> NDArray raise VecError {
+pub fn bessel_y(order~ : Double, a : NDArray) -> NDArray raise Refused {
   map_real(a, fn(x) { @special.bessel_y(order, x) })
 }
 
 ///|
 /// The modified Bessel function of the first kind of order `order`.
-pub fn bessel_i(order~ : Double, a : NDArray) -> NDArray raise VecError {
+pub fn bessel_i(order~ : Double, a : NDArray) -> NDArray raise Refused {
   map_real(a, fn(x) { @special.bessel_i(order, x) })
 }
 
 ///|
 /// The modified Bessel function of the second kind of order `order`.
-pub fn bessel_k(order~ : Double, a : NDArray) -> NDArray raise VecError {
+pub fn bessel_k(order~ : Double, a : NDArray) -> NDArray raise Refused {
   map_real(a, fn(x) { @special.bessel_k(order, x) })
 }

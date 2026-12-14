@@ -33,7 +33,7 @@ pub fn norm(
   a : @v.NDArray,
   order~ : Norm = Frobenius,
   axis? : Int32,
-) -> @v.NDArray raise @v.VecError {
+) -> @v.NDArray raise @v.Refused {
   match axis {
     None => {
       // A matrix read as a whole has its own norms: the largest column sum, the largest row sum, the
@@ -92,7 +92,7 @@ pub fn norm(
 pub fn matrix_norm(
   a : @v.NDArray,
   order~ : Norm = Frobenius,
-) -> Double raise @v.VecError {
+) -> Double raise @v.Refused {
   let shape = a.shape()
   if shape.length() != 2 {
     raise @v.ShapeMismatch(want=[2], got=shape)
@@ -189,7 +189,7 @@ fn norm_of(values : Array[Double], order : Norm) -> Double {
 }
 
 ///|
-fn axis_position(a : @v.NDArray, axis : Int32) -> Int32 raise @v.VecError {
+fn axis_position(a : @v.NDArray, axis : Int32) -> Int32 raise @v.Refused {
   let ndim = a.ndim()
   let position = if axis < 0 { axis + ndim } else { axis }
   if position < 0 || position >= ndim {
