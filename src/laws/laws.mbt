@@ -16,7 +16,6 @@ pub fn byte_span_in_bounds(
 }
 
 ///|
-#proof_pure
 pub fn ragged_row_len(
   row_start : Int32,
   row_stop : Int32,
@@ -30,7 +29,6 @@ pub fn ragged_row_len(
 }
 
 ///|
-#proof_pure
 pub fn normalize_axis_in_bounds(
   axis : Int32,
   ndim : Int32,
@@ -46,7 +44,6 @@ pub fn normalize_axis_in_bounds(
 }
 
 ///|
-#proof_pure
 pub fn broadcast_dim_valid(
   a : Int32,
   b : Int32,
