@@ -177,7 +177,13 @@ fn span_bounds(
 ///
 /// A contiguous array reshapes as a view. A strided one is copied first, because there is no stride
 /// pattern that would make the new shape a view of the old.
-pub fn reshape(array : NDArray, shape : Array[Int32]) -> NDArray raise Refused {
+#callsite(autofill(loc))
+pub fn reshape(
+  array : NDArray,
+  shape : Array[Int32],
+  loc~ : SourceLoc,
+) -> NDArray raise Refused {
+  ignore(loc)
   let size = array.size()
   let target = fill_inferred(shape, size)
   let total = element_count(target)

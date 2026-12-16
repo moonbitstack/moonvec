@@ -200,6 +200,7 @@ fn NDArray::offset_of(self : NDArray, index : ArrayView[Int32]) -> Int32 {
 
 ///|
 /// The element at `index`, one integer per axis.
+#alias("_[_]")
 pub fn NDArray::at(
   self : NDArray,
   index : Array[Int32],
@@ -210,6 +211,7 @@ pub fn NDArray::at(
 
 ///|
 /// Writes one element at `index`.
+#alias("_[_]=_")
 pub fn NDArray::set_at(
   self : NDArray,
   index : Array[Int32],
@@ -217,6 +219,24 @@ pub fn NDArray::set_at(
 ) -> Unit raise Refused {
   check_index(self.shape, index)
   self.buffer.write(self.offset_of(index), value)
+}
+
+///|
+/// Slices along axis 0 (`arr[start:end]`), defaulting to `[0:shape[0]]`.
+#alias("_[_:_]")
+pub fn NDArray::slice_axis0(
+  self : NDArray,
+  start~ : Int32 = 0,
+  end? : Int32,
+) -> NDArray raise Refused {
+  if self.shape.length() == 0 {
+    raise ShapeMismatch(want=[1], got=self.shape)
+  }
+  let stop = match end {
+    Some(e) => e
+    None => self.shape[0]
+  }
+  slice(self, [Span(start, stop, 1)])
 }
 
 ///|

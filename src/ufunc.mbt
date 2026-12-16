@@ -123,10 +123,13 @@ fn math_unary(a : NDArray, op : UnaryOp) -> NDArray raise Refused {
 
 ///|
 /// The shape an elementwise operation of these two arrays has, without doing the work.
+#callsite(autofill(loc))
 pub fn broadcast(
   shape_a : Array[Int32],
   shape_b : Array[Int32],
+  loc~ : SourceLoc,
 ) -> Array[Int32] raise Refused {
+  ignore(loc)
   broadcast_shape(shape_a, shape_b)
 }
 
@@ -136,10 +139,13 @@ pub fn broadcast(
 /// The new shape must broadcast up to `shape`, so a size-one axis may grow and a leading axis may
 /// be added; anything else cannot be expressed as a view and is refused rather than copied
 /// silently.
+#callsite(autofill(loc))
 pub fn broadcast_to(
   array : NDArray,
   shape : Array[Int32],
+  loc~ : SourceLoc,
 ) -> NDArray raise Refused {
+  ignore(loc)
   let reached = broadcast_shape(array.shape, shape)
   if reached != shape {
     raise ShapeMismatch(want=array.shape, got=shape)

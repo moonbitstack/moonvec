@@ -62,13 +62,15 @@ pub fn bitwise_or(NDArray, NDArray) -> NDArray raise Refused
 
 pub fn bitwise_xor(NDArray, NDArray) -> NDArray raise Refused
 
-pub fn broadcast(Array[Int32], Array[Int32]) -> Array[Int32] raise Refused
+#callsite(autofill(loc))
+pub fn broadcast(Array[Int32], Array[Int32], loc~ : SourceLoc) -> Array[Int32] raise Refused
 
 pub fn broadcast_shape(Array[Int32], Array[Int32]) -> Array[Int32] raise Refused
 
 pub fn broadcast_strides(Array[Int32], Array[Int32], Array[Int32]) -> Array[Int32]
 
-pub fn broadcast_to(NDArray, Array[Int32]) -> NDArray raise Refused
+#callsite(autofill(loc))
+pub fn broadcast_to(NDArray, Array[Int32], loc~ : SourceLoc) -> NDArray raise Refused
 
 pub fn cbrt(NDArray) -> NDArray raise Refused
 
@@ -260,7 +262,8 @@ pub fn reciprocal(NDArray) -> NDArray raise Refused
 
 pub fn remainder(NDArray, NDArray) -> NDArray raise Refused
 
-pub fn reshape(NDArray, Array[Int32]) -> NDArray raise Refused
+#callsite(autofill(loc))
+pub fn reshape(NDArray, Array[Int32], loc~ : SourceLoc) -> NDArray raise Refused
 
 pub fn right_shift(NDArray, NDArray) -> NDArray raise Refused
 
@@ -416,6 +419,7 @@ pub struct NDArray {
 }
 pub fn NDArray::as_bytes_view(Self) -> BytesView raise Refused
 pub fn NDArray::as_mut_byte_slice(Self) -> @slice.MutByteSlice raise Refused
+#alias("_[_]")
 pub fn NDArray::at(Self, Array[Int32]) -> Number raise Refused
 pub fn NDArray::buffer(Self) -> Buffer
 pub fn NDArray::byte_offset(Self) -> Int32
@@ -428,9 +432,12 @@ pub fn NDArray::item(Self) -> Number raise Refused
 pub fn NDArray::ndim(Self) -> Int32
 pub fn NDArray::new(buffer~ : Buffer, shape~ : Array[Int32], strides? : Array[Int32], offset? : Int32) -> Self raise Refused
 pub fn NDArray::offset(Self) -> Int32
+#alias("_[_]=_")
 pub fn NDArray::set_at(Self, Array[Int32], Number) -> Unit raise Refused
 pub fn NDArray::shape(Self) -> Array[Int32]
 pub fn NDArray::size(Self) -> Int32
+#alias("_[_:_]")
+pub fn NDArray::slice_axis0(Self, start? : Int32, end? : Int32) -> Self raise Refused
 pub fn NDArray::strides(Self) -> Array[Int32]
 pub fn NDArray::tensor_layout(Self) -> TensorLayout
 pub fn NDArray::to_doubles(Self) -> Array[Double] raise Refused

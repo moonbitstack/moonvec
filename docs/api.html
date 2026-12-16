@@ -121,6 +121,7 @@
 <li><a href="#api-moonvec-NDArray-set-at">&nbsp;&nbsp;NDArray::set_at</a></li>
 <li><a href="#api-moonvec-NDArray-shape">&nbsp;&nbsp;NDArray::shape</a></li>
 <li><a href="#api-moonvec-NDArray-size">&nbsp;&nbsp;NDArray::size</a></li>
+<li><a href="#api-moonvec-NDArray-slice-axis0">&nbsp;&nbsp;NDArray::slice_axis0</a></li>
 <li><a href="#api-moonvec-NDArray-strides">&nbsp;&nbsp;NDArray::strides</a></li>
 <li><a href="#api-moonvec-NDArray-tensor-layout">&nbsp;&nbsp;NDArray::tensor_layout</a></li>
 <li><a href="#api-moonvec-NDArray-to-doubles">&nbsp;&nbsp;NDArray::to_doubles</a></li>
@@ -709,6 +710,11 @@
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">NDArray::size</span>(<span class="ty">Self</span>) -&gt; <span class="ty">Int32</span></div>
 <div class="doc"><p>How many elements the shape holds, counting a stretched axis once per position.</p></div>
 </article>
+<article class="entry" id="api-moonvec-NDArray-slice-axis0">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">NDArray::slice_axis0</span>(<span class="ty">Self</span>, start? : <span class="ty">Int32</span>, end? : <span class="ty">Int32</span>) -&gt; <span class="ty">Self</span> <span class="kw">raise</span> <span class="ty">Refused</span></div>
+<div class="doc"><p>Slices along axis 0 (<code>arr[start:end]</code>), defaulting to <code>[0:shape[0]]</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>self</td><td>Self</td><td>the receiver</td></tr><tr><td>start</td><td>Int32</td><td>optional</td></tr><tr><td>end</td><td>Int32</td><td>optional</td></tr></tbody></table>
+</article>
 <article class="entry" id="api-moonvec-NDArray-strides">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">NDArray::strides</span>(<span class="ty">Self</span>) -&gt; <span class="ty">Array</span>[<span class="ty">Int32</span>]</div>
 <div class="doc"><p>The element distance between neighbours along each axis; a copy.</p></div>
@@ -928,9 +934,9 @@
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>NDArray</td><td></td></tr><tr><td>—</td><td>NDArray</td><td></td></tr></tbody></table>
 </article>
 <article class="entry" id="api-moonvec-broadcast">
-<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">broadcast</span>(<span class="ty">Array</span>[<span class="ty">Int32</span>], <span class="ty">Array</span>[<span class="ty">Int32</span>]) -&gt; <span class="ty">Array</span>[<span class="ty">Int32</span>] <span class="kw">raise</span> <span class="ty">Refused</span></div>
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">broadcast</span>(<span class="ty">Array</span>[<span class="ty">Int32</span>], <span class="ty">Array</span>[<span class="ty">Int32</span>], loc~ : <span class="ty">SourceLoc</span>) -&gt; <span class="ty">Array</span>[<span class="ty">Int32</span>] <span class="kw">raise</span> <span class="ty">Refused</span></div>
 <div class="doc"><p>The shape an elementwise operation of these two arrays has, without doing the work.</p></div>
-<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Int32]</td><td></td></tr><tr><td>—</td><td>Array[Int32]</td><td></td></tr></tbody></table>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Int32]</td><td></td></tr><tr><td>—</td><td>Array[Int32]</td><td></td></tr><tr><td>loc</td><td>SourceLoc</td><td>labelled</td></tr></tbody></table>
 </article>
 <article class="entry" id="api-moonvec-broadcast-shape">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">broadcast_shape</span>(<span class="ty">Array</span>[<span class="ty">Int32</span>], <span class="ty">Array</span>[<span class="ty">Int32</span>]) -&gt; <span class="ty">Array</span>[<span class="ty">Int32</span>] <span class="kw">raise</span> <span class="ty">Refused</span></div>
@@ -943,9 +949,9 @@
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Int32]</td><td></td></tr><tr><td>—</td><td>Array[Int32]</td><td></td></tr><tr><td>—</td><td>Array[Int32]</td><td></td></tr></tbody></table>
 </article>
 <article class="entry" id="api-moonvec-broadcast-to">
-<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">broadcast_to</span>(<span class="ty">NDArray</span>, <span class="ty">Array</span>[<span class="ty">Int32</span>]) -&gt; <span class="ty">NDArray</span> <span class="kw">raise</span> <span class="ty">Refused</span></div>
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">broadcast_to</span>(<span class="ty">NDArray</span>, <span class="ty">Array</span>[<span class="ty">Int32</span>], loc~ : <span class="ty">SourceLoc</span>) -&gt; <span class="ty">NDArray</span> <span class="kw">raise</span> <span class="ty">Refused</span></div>
 <div class="doc"><p>The same array seen with a larger shape, without copying, by giving stretched axes stride 0. The new shape must broadcast up to <code>shape</code>, so a size-one axis may grow and a leading axis may be added; anything else cannot be expressed as a view and is refused rather than copied silently.</p></div>
-<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>NDArray</td><td></td></tr><tr><td>—</td><td>Array[Int32]</td><td></td></tr></tbody></table>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>NDArray</td><td></td></tr><tr><td>—</td><td>Array[Int32]</td><td></td></tr><tr><td>loc</td><td>SourceLoc</td><td>labelled</td></tr></tbody></table>
 </article>
 <article class="entry" id="api-moonvec-cbrt">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">cbrt</span>(<span class="ty">NDArray</span>) -&gt; <span class="ty">NDArray</span> <span class="kw">raise</span> <span class="ty">Refused</span></div>
@@ -1423,9 +1429,9 @@
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>NDArray</td><td></td></tr><tr><td>—</td><td>NDArray</td><td></td></tr></tbody></table>
 </article>
 <article class="entry" id="api-moonvec-reshape">
-<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">reshape</span>(<span class="ty">NDArray</span>, <span class="ty">Array</span>[<span class="ty">Int32</span>]) -&gt; <span class="ty">NDArray</span> <span class="kw">raise</span> <span class="ty">Refused</span></div>
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">reshape</span>(<span class="ty">NDArray</span>, <span class="ty">Array</span>[<span class="ty">Int32</span>], loc~ : <span class="ty">SourceLoc</span>) -&gt; <span class="ty">NDArray</span> <span class="kw">raise</span> <span class="ty">Refused</span></div>
 <div class="doc"><p>A view with the same elements in a new shape; <code>-1</code> in one position asks for the size that fits. A contiguous array reshapes as a view. A strided one is copied first, because there is no stride pattern that would make the new shape a view of the old.</p></div>
-<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>NDArray</td><td></td></tr><tr><td>—</td><td>Array[Int32]</td><td></td></tr></tbody></table>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>NDArray</td><td></td></tr><tr><td>—</td><td>Array[Int32]</td><td></td></tr><tr><td>loc</td><td>SourceLoc</td><td>labelled</td></tr></tbody></table>
 </article>
 <article class="entry" id="api-moonvec-right-shift">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">right_shift</span>(<span class="ty">NDArray</span>, <span class="ty">NDArray</span>) -&gt; <span class="ty">NDArray</span> <span class="kw">raise</span> <span class="ty">Refused</span></div>
