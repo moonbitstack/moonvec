@@ -3,7 +3,7 @@
 
 ///|
 test "simd binary and scalar reference agree across lengths 1..17" {
-  for dtype in [F64, F32] {
+  for dtype in [F64, F32, Bf16] {
     for len in 1..<18 {
       let a = Buffer::new(dtype~, len~)
       let b = Buffer::new(dtype~, len~)
@@ -26,7 +26,7 @@ test "simd binary and scalar reference agree across lengths 1..17" {
 
 ///|
 test "simd unary and reduce agree with scalar reference" {
-  for dtype in [F64, F32] {
+  for dtype in [F64, F32, Bf16] {
     for len in 1..<18 {
       let a = Buffer::new(dtype~, len~)
       let simd_out = Buffer::new(dtype~, len~)
@@ -41,9 +41,11 @@ test "simd unary and reduce agree with scalar reference" {
           assert_eq(simd_out.read(i), scalar_out.read(i))
         }
       }
-      let r_simd = exec_reduce(Sum, dtype, a, 0, 1, len, Real(0.0)).to_double()
-      let r_scalar = exec_reduce_scalar(Sum, dtype, a, 0, 1, len, Real(0.0)).to_double()
-      assert_true((r_simd - r_scalar).abs() < 1.0e-12)
+      if dtype != Bf16 {
+        let r_simd = exec_reduce(Sum, dtype, a, 0, 1, len, Real(0.0)).to_double()
+        let r_scalar = exec_reduce_scalar(Sum, dtype, a, 0, 1, len, Real(0.0)).to_double()
+        assert_true((r_simd - r_scalar).abs() < 1.0e-12)
+      }
     }
   }
 }

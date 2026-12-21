@@ -38,3 +38,41 @@ test "Chebyshev fit, Clenshaw eval, and derivative" {
   let dch = ch.derivative()
   assert_true((dch.eval(0.75) - @math.cos(0.75)).abs() < 1.0e-11)
 }
+
+///|
+test "RegularGrid, RbfInterp, and akima" {
+  // f(x, y) = 2x + 3y
+  let xs = [0.0, 1.0, 2.0]
+  let ys = [0.0, 1.0, 2.0, 3.0]
+  let vals : Array[Double] = []
+  for x in xs {
+    for y in ys {
+      vals.push(2.0 * x + 3.0 * y)
+    }
+  }
+  let rg = RegularGrid::new([xs, ys], vals)
+  assert_true((rg.eval([1.25, 2.5][:]) - 10.0).abs() < 1.0e-12)
+  let rgn = RegularGrid::new([xs, ys], vals, mode=Nearest)
+  assert_eq(rgn.eval([1.1, 2.9][:]), 2.0 * 1.0 + 3.0 * 3.0)
+
+  // RBF interpolation reproduces sample points & linear field exactly
+  let pts = [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [1.0, 1.0], [0.5, 0.5]]
+  let fvals = pts.map(fn(p) { 2.0 * p[0] - p[1] + 1.0 })
+  for kernel in [ThinPlateSpline, Multiquadric, Gaussian, Cubic, Linear] {
+    let rbf = RbfInterp::fit(pts, fvals, kernel~)
+    for i = 0; i < pts.length(); i = i + 1 {
+      assert_true((rbf.eval(pts[i][:]) - fvals[i]).abs() < 1.0e-9)
+    }
+    assert_true(
+      (rbf.eval([0.3, 0.7][:]) - (2.0 * 0.3 - 0.7 + 1.0)).abs() < 1.0e-8,
+    )
+  }
+
+  // Akima reproduces linear & hits knots exactly
+  let ax = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]
+  let ay = ax.map(fn(x) { 2.0 * x + 1.0 })
+  assert_true((akima(ax[:], ay[:], 2.5) - 6.0).abs() < 1.0e-12)
+  let step_y = [0.0, 0.0, 0.0, 1.0, 1.0, 1.0]
+  let mid_v = akima(ax[:], step_y[:], 2.5)
+  assert_true(mid_v >= -1.0e-12 && mid_v <= 1.0 + 1.0e-12)
+}

@@ -142,3 +142,126 @@ pub fn grad(
     (fp - fm) / (2.0 * h)
   })
 }
+
+///|
+/// Result of adaptive Gauss-Kronrod quadrature.
+pub(all) struct QuadResult {
+  value : Double
+  abserr : Double
+  evals : Int32
+}
+
+///|
+fn gk15_panel(
+  f : (Double) -> Double,
+  a : Double,
+  b : Double,
+) -> (Double, Double) {
+  // Positive abscissae and weights for G7-K15 (Kronrod 1965 / QUADPACK).
+  let xgk = [
+    0.9914553711208126, 0.9491079123427585, 0.8648644233597691, 0.7415311855993944,
+    0.5860872354376911, 0.4058451513773972, 0.2077849550078985, 0.0,
+  ]
+  let wgk = [
+    0.0229353220105292, 0.06309209262997855, 0.10479001032225018, 0.14065325971552592,
+    0.1690047266392679, 0.1903505780647854, 0.20443294007529889, 0.20948214108472782,
+  ]
+  let wg = [
+    0.1294849661688697, 0.27970539148927664, 0.3818300505051189, 0.4179591836734694,
+  ]
+  let center = 0.5 * (a + b)
+  let half = 0.5 * (b - a)
+  let fc = f(center)
+  let mut resk = wgk[7] * fc
+  let mut resg = wg[3] * fc
+  for j = 0; j < 7; j = j + 1 {
+    let dx = half * xgk[j]
+    let fsum = f(center - dx) + f(center + dx)
+    resk += wgk[j] * fsum
+    if j % 2 == 1 {
+      resg += wg[j / 2] * fsum
+    }
+  }
+  let v_k = resk * half
+  let v_g = resg * half
+  (v_k, (v_k - v_g).abs())
+}
+
+///|
+/// Adaptive 15-point Gauss-Kronrod quadrature on `[a, b]`.
+pub fn gk15(
+  f : (Double) -> Double,
+  a : Double,
+  b : Double,
+  tol~ : Double = 1.0e-10,
+  max_depth~ : Int32 = 20,
+) -> QuadResult {
+  let mut evals = 0
+  fn rec(
+    lo : Double,
+    hi : Double,
+    eps : Double,
+    depth : Int32,
+  ) -> (Double, Double) {
+    let (v, err) = gk15_panel(f, lo, hi)
+    evals += 15
+    if depth <= 0 || err <= eps {
+      return (v, err)
+    }
+    let mid = 0.5 * (lo + hi)
+    let (lv, le) = rec(lo, mid, 0.5 * eps, depth - 1)
+    let (rv, re) = rec(mid, hi, 0.5 * eps, depth - 1)
+    (lv + rv, le + re)
+  }
+
+  let (value, abserr) = rec(a, b, tol, max_depth)
+  { value, abserr, evals, }
+}
+
+///|
+/// N-dimensional tensor-product Gauss-Legendre cubature over `[lower, upper]`.
+pub fn cubature(
+  f : (ArrayView[Double]) -> Double,
+  lower : ArrayView[Double],
+  upper : ArrayView[Double],
+  order~ : Int32 = 5,
+) -> Double {
+  let dim = lower.length()
+  if dim == 0 {
+    return 0.0
+  }
+  let (nodes, weights) = if order <= 3 {
+    (
+      [-0.7745966692414834, 0.0, 0.7745966692414834],
+      [0.5555555555555556, 0.8888888888888888, 0.5555555555555556],
+    )
+  } else {
+    (
+      [
+        -0.906179845938664, -0.5384693101056831, 0.0, 0.5384693101056831, 0.906179845938664,
+      ],
+      [
+        0.2369268850561891, 0.4786286704993665, 0.5688888888888889, 0.4786286704993665,
+        0.2369268850561891,
+      ],
+    )
+  }
+  let nq = nodes.length()
+  let pt = Array::make(dim, 0.0)
+  let mut total = 0.0
+  fn walk(d : Int32, w : Double) -> Unit {
+    if d == dim {
+      total += w * f(pt[:])
+      return
+    }
+    let mid = 0.5 * (lower[d] + upper[d])
+    let half = 0.5 * (upper[d] - lower[d])
+    for i = 0; i < nq; i = i + 1 {
+      pt[d] = mid + half * nodes[i]
+      walk(d + 1, w * half * weights[i])
+    }
+  }
+
+  walk(0, 1.0)
+  total
+}

@@ -15,6 +15,8 @@ pub fn camd(Csr, constraints? : Array[Int32]) -> Array[Int32]
 
 pub fn cg(Csr, ArrayView[Double], tol? : Double, max_iter? : Int32) -> Array[Double]
 
+pub fn[P : Preconditioner] cg_precond(Csr, ArrayView[Double], P, tol? : Double, max_iter? : Int32) -> (Array[Double], Int32)
+
 pub fn colamd(Csr) -> Array[Int32]
 
 pub fn csymamd(Csr, constraints? : Array[Int32]) -> Array[Int32]
@@ -23,7 +25,13 @@ pub fn etree(Int32, Array[Int32], Array[Int32]) -> Array[Int32]
 
 pub fn gmres(Csr, ArrayView[Double], tol? : Double, restart? : Int32, max_iter? : Int32) -> Array[Double]
 
+pub fn[P : Preconditioner] gmres_precond(Csr, ArrayView[Double], P, tol? : Double, restart? : Int32, max_iter? : Int32) -> (Array[Double], Int32)
+
 pub fn ldlt_solve(Csr, ArrayView[Double]) -> Array[Double]
+
+pub fn lsmr(Csr, ArrayView[Double], damp? : Double, tol? : Double, max_iter? : Int32) -> (Array[Double], Int32)
+
+pub fn minres(Csr, ArrayView[Double], tol? : Double, max_iter? : Int32) -> (Array[Double], Int32)
 
 pub fn nested_dissection(Csr) -> Array[Int32]
 
@@ -84,6 +92,31 @@ pub(all) enum FactorKind {
   Lu
 }
 
+pub struct Ic0 {
+  rows : Int32
+  l_indptr : Array[Int32]
+  l_indices : Array[Int32]
+  l_data : Array[Double]
+}
+pub fn Ic0::build(Csr) -> Self
+pub impl Preconditioner for Ic0
+
+pub struct Ilu0 {
+  rows : Int32
+  indptr : Array[Int32]
+  indices : Array[Int32]
+  lu : Array[Double]
+  diag_pos : Array[Int32]
+}
+pub fn Ilu0::build(Csr) -> Self
+pub impl Preconditioner for Ilu0
+
+pub struct JacobiPrecond {
+  inv_diag : Array[Double]
+}
+pub fn JacobiPrecond::build(Csr) -> Self
+pub impl Preconditioner for JacobiPrecond
+
 pub struct NumericFactor {
   symbolic : SymbolicAnalysis
   kind : FactorKind
@@ -114,6 +147,14 @@ pub(all) enum Ordering {
   NestedDissection
 }
 
+pub struct SsorPrecond {
+  a : Csr
+  diag : Array[Double]
+  omega : Double
+}
+pub fn SsorPrecond::build(Csr, omega? : Double) -> Self
+pub impl Preconditioner for SsorPrecond
+
 pub struct SymbolicAnalysis {
   n : Int32
   ordering : Ordering
@@ -137,3 +178,6 @@ pub fn SymbolicAnalysis::supernodes(Self) -> Array[(Int32, Int32)]
 // Type aliases
 
 // Traits
+pub(open) trait Preconditioner {
+  fn apply(Self, ArrayView[Double]) -> Array[Double]
+}

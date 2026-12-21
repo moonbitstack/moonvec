@@ -20,10 +20,15 @@ pub struct Hnsw {
   ef_search : Int32
   vecs : Array[Array[Double]]
   links : Array[Array[Int32]]
+  deleted : Array[Bool]
 }
 pub fn Hnsw::add(Self, Array[Double]) -> Int32
+pub fn Hnsw::decode(Bytes) -> Self?
+pub fn Hnsw::encode(Self) -> Bytes
 pub fn Hnsw::new(metric? : Metric, m? : Int32, ef_search? : Int32) -> Self
+pub fn Hnsw::remove(Self, Int32) -> Bool
 pub fn Hnsw::search(Self, ArrayView[Double], Int32) -> Array[(Int32, Double)]
+pub fn Hnsw::search_filtered(Self, ArrayView[Double], Int32, (Int32) -> Bool) -> Array[(Int32, Double)]
 
 pub struct IvfPq {
   metric : Metric
@@ -33,7 +38,10 @@ pub struct IvfPq {
   lists : Array[Array[Int32]]
 }
 pub fn IvfPq::build(Array[Array[Double]], nlist? : Int32, metric? : Metric) -> Self
+pub fn IvfPq::decode(Bytes) -> Self?
+pub fn IvfPq::encode(Self) -> Bytes
 pub fn IvfPq::search(Self, ArrayView[Double], Int32, nprobe? : Int32) -> Array[(Int32, Double)]
+pub fn IvfPq::search_filtered(Self, ArrayView[Double], Int32, (Int32) -> Bool, nprobe? : Int32) -> Array[(Int32, Double)]
 
 type KdNode
 

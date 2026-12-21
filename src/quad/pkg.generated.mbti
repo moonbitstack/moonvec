@@ -2,11 +2,19 @@
 package "moonbitstack/moonvec/quad"
 
 // Values
+pub fn cubature((ArrayView[Double]) -> Double, ArrayView[Double], ArrayView[Double], order? : Int32) -> Double
+
 pub fn diff((Double) -> Double, Double, h? : Double) -> Double
 
 pub fn gauss_leg((Double) -> Double, Double, Double) -> Double
 
+pub fn gk15((Double) -> Double, Double, Double, tol? : Double, max_depth? : Int32) -> QuadResult
+
 pub fn grad((ArrayView[Double]) -> Double, ArrayView[Double], h? : Double) -> Array[Double]
+
+pub fn ode_bdf2((Double, ArrayView[Double]) -> Array[Double], Double, Double, ArrayView[Double], dt? : Double, tol? : Double, max_newton? : Int32) -> OdeSolution
+
+pub fn ode_rk45((Double, ArrayView[Double]) -> Array[Double], Double, Double, ArrayView[Double], rtol? : Double, atol? : Double, max_steps? : Int32) -> OdeSolution
 
 pub fn quad((Double) -> Double, Double, Double, tol? : Double) -> Double
 
@@ -19,6 +27,18 @@ pub fn trapz(ArrayView[Double], ArrayView[Double]) -> Double
 // Errors
 
 // Types and methods
+pub(all) struct OdeSolution {
+  t : Array[Double]
+  y : Array[Array[Double]]
+  nfev : Int32
+  success : Bool
+}
+
+pub(all) struct QuadResult {
+  value : Double
+  abserr : Double
+  evals : Int32
+}
 
 // Type aliases
 

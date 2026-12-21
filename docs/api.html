@@ -304,6 +304,7 @@
 <li><a href="#api-moonvec-linalg-Norm">Norm</a></li>
 <li><a href="#api-moonvec-linalg-cholesky">cholesky</a></li>
 <li><a href="#api-moonvec-linalg-det">det</a></li>
+<li><a href="#api-moonvec-linalg-eig">eig</a></li>
 <li><a href="#api-moonvec-linalg-eigh">eigh</a></li>
 <li><a href="#api-moonvec-linalg-expm">expm</a></li>
 <li><a href="#api-moonvec-linalg-inv">inv</a></li>
@@ -314,8 +315,12 @@
 <li><a href="#api-moonvec-linalg-norm">norm</a></li>
 <li><a href="#api-moonvec-linalg-pinv">pinv</a></li>
 <li><a href="#api-moonvec-linalg-qr">qr</a></li>
+<li><a href="#api-moonvec-linalg-qz">qz</a></li>
+<li><a href="#api-moonvec-linalg-schur">schur</a></li>
 <li><a href="#api-moonvec-linalg-solve">solve</a></li>
 <li><a href="#api-moonvec-linalg-solve-batched">solve_batched</a></li>
+<li><a href="#api-moonvec-linalg-solve-lyapunov">solve_lyapunov</a></li>
+<li><a href="#api-moonvec-linalg-solve-sylvester">solve_sylvester</a></li>
 <li><a href="#api-moonvec-linalg-solve-triangular">solve_triangular</a></li>
 <li><a href="#api-moonvec-linalg-svd">svd</a></li>
 </ul>
@@ -347,13 +352,25 @@
 </ul>
 <h2><a href="#pkg-moonvec-fft" style="color:inherit;text-decoration:none">moonvec/fft</a></h2>
 <ul>
+<li><a href="#api-moonvec-fft-DctKind">DctKind</a></li>
+<li><a href="#api-moonvec-fft-DctNorm">DctNorm</a></li>
+<li><a href="#api-moonvec-fft-dct">dct</a></li>
+<li><a href="#api-moonvec-fft-dct2">dct2</a></li>
+<li><a href="#api-moonvec-fft-dst">dst</a></li>
 <li><a href="#api-moonvec-fft-fft">fft</a></li>
 <li><a href="#api-moonvec-fft-fft2">fft2</a></li>
 <li><a href="#api-moonvec-fft-fftfreq">fftfreq</a></li>
+<li><a href="#api-moonvec-fft-fftshift">fftshift</a></li>
+<li><a href="#api-moonvec-fft-idct">idct</a></li>
+<li><a href="#api-moonvec-fft-idct2">idct2</a></li>
+<li><a href="#api-moonvec-fft-idst">idst</a></li>
 <li><a href="#api-moonvec-fft-ifft">ifft</a></li>
 <li><a href="#api-moonvec-fft-ifft2">ifft2</a></li>
+<li><a href="#api-moonvec-fft-ifftshift">ifftshift</a></li>
 <li><a href="#api-moonvec-fft-irfft">irfft</a></li>
+<li><a href="#api-moonvec-fft-irfft2">irfft2</a></li>
 <li><a href="#api-moonvec-fft-rfft">rfft</a></li>
+<li><a href="#api-moonvec-fft-rfft2">rfft2</a></li>
 <li><a href="#api-moonvec-fft-rfftfreq">rfftfreq</a></li>
 </ul>
 <h2><a href="#pkg-moonvec-sparse" style="color:inherit;text-decoration:none">moonvec/sparse</a></h2>
@@ -367,11 +384,19 @@
 <li><a href="#api-moonvec-sparse-Csr-to-csc">&nbsp;&nbsp;Csr::to_csc</a></li>
 <li><a href="#api-moonvec-sparse-Csr-to-dense">&nbsp;&nbsp;Csr::to_dense</a></li>
 <li><a href="#api-moonvec-sparse-FactorKind">FactorKind</a></li>
+<li><a href="#api-moonvec-sparse-Ic0">Ic0</a></li>
+<li><a href="#api-moonvec-sparse-Ic0-build">&nbsp;&nbsp;Ic0::build</a></li>
+<li><a href="#api-moonvec-sparse-Ilu0">Ilu0</a></li>
+<li><a href="#api-moonvec-sparse-Ilu0-build">&nbsp;&nbsp;Ilu0::build</a></li>
+<li><a href="#api-moonvec-sparse-JacobiPrecond">JacobiPrecond</a></li>
+<li><a href="#api-moonvec-sparse-JacobiPrecond-build">&nbsp;&nbsp;JacobiPrecond::build</a></li>
 <li><a href="#api-moonvec-sparse-NumericFactor">NumericFactor</a></li>
 <li><a href="#api-moonvec-sparse-NumericFactor-factor">&nbsp;&nbsp;NumericFactor::factor</a></li>
 <li><a href="#api-moonvec-sparse-NumericFactor-refactor">&nbsp;&nbsp;NumericFactor::refactor</a></li>
 <li><a href="#api-moonvec-sparse-NumericFactor-solve">&nbsp;&nbsp;NumericFactor::solve</a></li>
 <li><a href="#api-moonvec-sparse-Ordering">Ordering</a></li>
+<li><a href="#api-moonvec-sparse-SsorPrecond">SsorPrecond</a></li>
+<li><a href="#api-moonvec-sparse-SsorPrecond-build">&nbsp;&nbsp;SsorPrecond::build</a></li>
 <li><a href="#api-moonvec-sparse-SymbolicAnalysis">SymbolicAnalysis</a></li>
 <li><a href="#api-moonvec-sparse-SymbolicAnalysis-analyze">&nbsp;&nbsp;SymbolicAnalysis::analyze</a></li>
 <li><a href="#api-moonvec-sparse-SymbolicAnalysis-etree">&nbsp;&nbsp;SymbolicAnalysis::etree</a></li>
@@ -385,11 +410,15 @@
 <li><a href="#api-moonvec-sparse-bicgstab">bicgstab</a></li>
 <li><a href="#api-moonvec-sparse-camd">camd</a></li>
 <li><a href="#api-moonvec-sparse-cg">cg</a></li>
+<li><a href="#api-moonvec-sparse-cg-precond">cg_precond</a></li>
 <li><a href="#api-moonvec-sparse-colamd">colamd</a></li>
 <li><a href="#api-moonvec-sparse-csymamd">csymamd</a></li>
 <li><a href="#api-moonvec-sparse-etree">etree</a></li>
 <li><a href="#api-moonvec-sparse-gmres">gmres</a></li>
+<li><a href="#api-moonvec-sparse-gmres-precond">gmres_precond</a></li>
 <li><a href="#api-moonvec-sparse-ldlt-solve">ldlt_solve</a></li>
+<li><a href="#api-moonvec-sparse-lsmr">lsmr</a></li>
+<li><a href="#api-moonvec-sparse-minres">minres</a></li>
 <li><a href="#api-moonvec-sparse-nested-dissection">nested_dissection</a></li>
 <li><a href="#api-moonvec-sparse-order">order</a></li>
 <li><a href="#api-moonvec-sparse-postorder">postorder</a></li>
@@ -398,6 +427,7 @@
 <li><a href="#api-moonvec-sparse-spmm">spmm</a></li>
 <li><a href="#api-moonvec-sparse-spmv">spmv</a></li>
 <li><a href="#api-moonvec-sparse-transpose">transpose</a></li>
+<li><a href="#api-moonvec-sparse-Preconditioner">Preconditioner</a></li>
 </ul>
 <h2><a href="#pkg-moonvec-interp" style="color:inherit;text-decoration:none">moonvec/interp</a></h2>
 <ul>
@@ -418,9 +448,18 @@
 <li><a href="#api-moonvec-interp-Chebyshev-fit">&nbsp;&nbsp;Chebyshev::fit</a></li>
 <li><a href="#api-moonvec-interp-Chebyshev-from-coeffs">&nbsp;&nbsp;Chebyshev::from_coeffs</a></li>
 <li><a href="#api-moonvec-interp-Chebyshev-nodes">&nbsp;&nbsp;Chebyshev::nodes</a></li>
+<li><a href="#api-moonvec-interp-GridMethod">GridMethod</a></li>
+<li><a href="#api-moonvec-interp-RbfInterp">RbfInterp</a></li>
+<li><a href="#api-moonvec-interp-RbfInterp-eval">&nbsp;&nbsp;RbfInterp::eval</a></li>
+<li><a href="#api-moonvec-interp-RbfInterp-fit">&nbsp;&nbsp;RbfInterp::fit</a></li>
+<li><a href="#api-moonvec-interp-RbfKernel">RbfKernel</a></li>
+<li><a href="#api-moonvec-interp-RegularGrid">RegularGrid</a></li>
+<li><a href="#api-moonvec-interp-RegularGrid-eval">&nbsp;&nbsp;RegularGrid::eval</a></li>
+<li><a href="#api-moonvec-interp-RegularGrid-new">&nbsp;&nbsp;RegularGrid::new</a></li>
 <li><a href="#api-moonvec-interp-Spline">Spline</a></li>
 <li><a href="#api-moonvec-interp-Spline-eval">&nbsp;&nbsp;Spline::eval</a></li>
 <li><a href="#api-moonvec-interp-Spline-new">&nbsp;&nbsp;Spline::new</a></li>
+<li><a href="#api-moonvec-interp-akima">akima</a></li>
 <li><a href="#api-moonvec-interp-bary">bary</a></li>
 <li><a href="#api-moonvec-interp-bilinear">bilinear</a></li>
 <li><a href="#api-moonvec-interp-linear">linear</a></li>
@@ -428,9 +467,15 @@
 </ul>
 <h2><a href="#pkg-moonvec-quad" style="color:inherit;text-decoration:none">moonvec/quad</a></h2>
 <ul>
+<li><a href="#api-moonvec-quad-OdeSolution">OdeSolution</a></li>
+<li><a href="#api-moonvec-quad-QuadResult">QuadResult</a></li>
+<li><a href="#api-moonvec-quad-cubature">cubature</a></li>
 <li><a href="#api-moonvec-quad-diff">diff</a></li>
 <li><a href="#api-moonvec-quad-gauss-leg">gauss_leg</a></li>
+<li><a href="#api-moonvec-quad-gk15">gk15</a></li>
 <li><a href="#api-moonvec-quad-grad">grad</a></li>
+<li><a href="#api-moonvec-quad-ode-bdf2">ode_bdf2</a></li>
+<li><a href="#api-moonvec-quad-ode-rk45">ode_rk45</a></li>
 <li><a href="#api-moonvec-quad-quad">quad</a></li>
 <li><a href="#api-moonvec-quad-romberg">romberg</a></li>
 <li><a href="#api-moonvec-quad-simpson">simpson</a></li>
@@ -439,13 +484,18 @@
 <h2><a href="#pkg-moonvec-dist" style="color:inherit;text-decoration:none">moonvec/dist</a></h2>
 <ul>
 <li><a href="#api-moonvec-dist-cdist">cdist</a></li>
+<li><a href="#api-moonvec-dist-cdist-ndarray">cdist_ndarray</a></li>
+<li><a href="#api-moonvec-dist-chebyshev">chebyshev</a></li>
 <li><a href="#api-moonvec-dist-cos">cos</a></li>
+<li><a href="#api-moonvec-dist-cos-i8">cos_i8</a></li>
 <li><a href="#api-moonvec-dist-dot">dot</a></li>
 <li><a href="#api-moonvec-dist-hamming">hamming</a></li>
+<li><a href="#api-moonvec-dist-hamming-bits">hamming_bits</a></li>
 <li><a href="#api-moonvec-dist-jaccard">jaccard</a></li>
 <li><a href="#api-moonvec-dist-l1">l1</a></li>
 <li><a href="#api-moonvec-dist-l2">l2</a></li>
 <li><a href="#api-moonvec-dist-l2-sq">l2_sq</a></li>
+<li><a href="#api-moonvec-dist-mahalanobis">mahalanobis</a></li>
 <li><a href="#api-moonvec-dist-pdist">pdist</a></li>
 </ul>
 <h2><a href="#pkg-moonvec-index" style="color:inherit;text-decoration:none">moonvec/index</a></h2>
@@ -456,11 +506,18 @@
 <li><a href="#api-moonvec-index-Flat-search">&nbsp;&nbsp;Flat::search</a></li>
 <li><a href="#api-moonvec-index-Hnsw">Hnsw</a></li>
 <li><a href="#api-moonvec-index-Hnsw-add">&nbsp;&nbsp;Hnsw::add</a></li>
+<li><a href="#api-moonvec-index-Hnsw-decode">&nbsp;&nbsp;Hnsw::decode</a></li>
+<li><a href="#api-moonvec-index-Hnsw-encode">&nbsp;&nbsp;Hnsw::encode</a></li>
 <li><a href="#api-moonvec-index-Hnsw-new">&nbsp;&nbsp;Hnsw::new</a></li>
+<li><a href="#api-moonvec-index-Hnsw-remove">&nbsp;&nbsp;Hnsw::remove</a></li>
 <li><a href="#api-moonvec-index-Hnsw-search">&nbsp;&nbsp;Hnsw::search</a></li>
+<li><a href="#api-moonvec-index-Hnsw-search-filtered">&nbsp;&nbsp;Hnsw::search_filtered</a></li>
 <li><a href="#api-moonvec-index-IvfPq">IvfPq</a></li>
 <li><a href="#api-moonvec-index-IvfPq-build">&nbsp;&nbsp;IvfPq::build</a></li>
+<li><a href="#api-moonvec-index-IvfPq-decode">&nbsp;&nbsp;IvfPq::decode</a></li>
+<li><a href="#api-moonvec-index-IvfPq-encode">&nbsp;&nbsp;IvfPq::encode</a></li>
 <li><a href="#api-moonvec-index-IvfPq-search">&nbsp;&nbsp;IvfPq::search</a></li>
+<li><a href="#api-moonvec-index-IvfPq-search-filtered">&nbsp;&nbsp;IvfPq::search_filtered</a></li>
 <li><a href="#api-moonvec-index-KdTree">KdTree</a></li>
 <li><a href="#api-moonvec-index-KdTree-build">&nbsp;&nbsp;KdTree::build</a></li>
 <li><a href="#api-moonvec-index-KdTree-search">&nbsp;&nbsp;KdTree::search</a></li>
@@ -1650,6 +1707,11 @@
 <div class="doc"><p>The determinant, from the product of the pivots and the sign of the row swaps.</p></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>@moonvec.NDArray</td><td></td></tr></tbody></table>
 </article>
+<article class="entry" id="api-moonvec-linalg-eig">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">eig</span>(<span class="ty">@moonvec.</span><span class="ty">NDArray</span>) -&gt; (<span class="ty">@moonvec.</span><span class="ty">NDArray</span>, <span class="ty">@moonvec.</span><span class="ty">NDArray</span>) <span class="kw">raise</span> <span class="ty">@moonvec.</span><span class="ty">Refused</span></div>
+<div class="doc"><p>Computes eigenvalues and right eigenvectors of a general real square matrix. Returns <code>(vals, vecs)</code> as <code>C128</code> arrays of shapes <code>[n]</code> and <code>[n, n]</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>@moonvec.NDArray</td><td></td></tr></tbody></table>
+</article>
 <article class="entry" id="api-moonvec-linalg-eigh">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">eigh</span>(<span class="ty">@moonvec.</span><span class="ty">NDArray</span>) -&gt; (<span class="ty">@moonvec.</span><span class="ty">NDArray</span>, <span class="ty">@moonvec.</span><span class="ty">NDArray</span>) <span class="kw">raise</span> <span class="ty">@moonvec.</span><span class="ty">Refused</span></div>
 <div class="doc"><p>The eigenvalues and eigenvectors of a symmetric matrix, by cyclic Jacobi rotations; the columns of the second result are the eigenvectors, in the order of the values.</p></div>
@@ -1700,6 +1762,16 @@
 <div class="doc"><p>The thin QR factorisation by Householder reflections: <code>q</code> is <code>m</code> by <code>k</code> with orthonormal columns and <code>r</code> is <code>k</code> by <code>n</code> upper triangular, where <code>k</code> is the smaller of the two sides.</p></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>@moonvec.NDArray</td><td></td></tr></tbody></table>
 </article>
+<article class="entry" id="api-moonvec-linalg-qz">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">qz</span>(<span class="ty">@moonvec.</span><span class="ty">NDArray</span>, <span class="ty">@moonvec.</span><span class="ty">NDArray</span>) -&gt; (<span class="ty">@moonvec.</span><span class="ty">NDArray</span>, <span class="ty">@moonvec.</span><span class="ty">NDArray</span>, <span class="ty">@moonvec.</span><span class="ty">NDArray</span>, <span class="ty">@moonvec.</span><span class="ty">NDArray</span>) <span class="kw">raise</span> <span class="ty">@moonvec.</span><span class="ty">Refused</span></div>
+<div class="doc"><p>Generalized real Schur decomposition <code>A = Q S Z^T</code>, <code>B = Q T Z^T</code> where <code>S</code> is quasi-upper-triangular, <code>T</code> is upper-triangular, and <code>Q, Z</code> are orthogonal. Returns <code>(S, T, Q, Z)</code> matching <code>scipy.linalg.qz</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>@moonvec.NDArray</td><td></td></tr><tr><td>—</td><td>@moonvec.NDArray</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-linalg-schur">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">schur</span>(<span class="ty">@moonvec.</span><span class="ty">NDArray</span>) -&gt; (<span class="ty">@moonvec.</span><span class="ty">NDArray</span>, <span class="ty">@moonvec.</span><span class="ty">NDArray</span>) <span class="kw">raise</span> <span class="ty">@moonvec.</span><span class="ty">Refused</span></div>
+<div class="doc"><p>Real Schur decomposition <code>A = Z T Z^T</code>. Returns <code>(T, Z)</code> matching <code>scipy.linalg.schur</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>@moonvec.NDArray</td><td></td></tr></tbody></table>
+</article>
 <article class="entry" id="api-moonvec-linalg-solve">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">solve</span>(<span class="ty">@moonvec.</span><span class="ty">NDArray</span>, <span class="ty">@moonvec.</span><span class="ty">NDArray</span>) -&gt; <span class="ty">@moonvec.</span><span class="ty">NDArray</span> <span class="kw">raise</span> <span class="ty">@moonvec.</span><span class="ty">Refused</span></div>
 <div class="doc"><p>Solves <code>a x = b</code> by LU factorisation with partial pivoting. <code>b</code> may be a vector or a matrix, and its first axis must match <code>a</code>'s. A singular matrix is refused rather than answered with an arbitrary solution.</p></div>
@@ -1709,6 +1781,16 @@
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">solve_batched</span>(<span class="ty">@moonvec.</span><span class="ty">NDArray</span>, <span class="ty">@moonvec.</span><span class="ty">NDArray</span>) -&gt; <span class="ty">@moonvec.</span><span class="ty">NDArray</span> <span class="kw">raise</span> <span class="ty">@moonvec.</span><span class="ty">Refused</span></div>
 <div class="doc"><p>Batched linear solve <code>A[..., :, :] x = b[..., :, :]</code> with NumPy-style broadcasting over leading batch axes. <code>b</code> may have shape <code>[..., n]</code> (vector RHS per batch) or <code>[..., n, k]</code>.</p></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>@moonvec.NDArray</td><td></td></tr><tr><td>—</td><td>@moonvec.NDArray</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-linalg-solve-lyapunov">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">solve_lyapunov</span>(<span class="ty">@moonvec.</span><span class="ty">NDArray</span>, <span class="ty">@moonvec.</span><span class="ty">NDArray</span>, discrete? : <span class="ty">Bool</span>) -&gt; <span class="ty">@moonvec.</span><span class="ty">NDArray</span> <span class="kw">raise</span> <span class="ty">@moonvec.</span><span class="ty">Refused</span></div>
+<div class="doc"><p>Solves the continuous Lyapunov equation <code>A X + X A^T = Q</code> (<code>discrete = false</code>) or the discrete Lyapunov equation <code>A X A^T - X + Q = 0</code> (<code>discrete = true</code>).</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>@moonvec.NDArray</td><td></td></tr><tr><td>—</td><td>@moonvec.NDArray</td><td></td></tr><tr><td>discrete</td><td>Bool</td><td>optional</td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-linalg-solve-sylvester">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">solve_sylvester</span>(<span class="ty">@moonvec.</span><span class="ty">NDArray</span>, <span class="ty">@moonvec.</span><span class="ty">NDArray</span>, <span class="ty">@moonvec.</span><span class="ty">NDArray</span>) -&gt; <span class="ty">@moonvec.</span><span class="ty">NDArray</span> <span class="kw">raise</span> <span class="ty">@moonvec.</span><span class="ty">Refused</span></div>
+<div class="doc"><p>Solves the continuous Sylvester equation <code>A X + X B = Q</code> via Bartels-Stewart.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>@moonvec.NDArray</td><td></td></tr><tr><td>—</td><td>@moonvec.NDArray</td><td></td></tr><tr><td>—</td><td>@moonvec.NDArray</td><td></td></tr></tbody></table>
 </article>
 <article class="entry" id="api-moonvec-linalg-solve-triangular">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">solve_triangular</span>(<span class="ty">@moonvec.</span><span class="ty">NDArray</span>, <span class="ty">@moonvec.</span><span class="ty">NDArray</span>, lower? : <span class="ty">Bool</span>, trans? : <span class="ty">Bool</span>, unit_diagonal? : <span class="ty">Bool</span>) -&gt; <span class="ty">@moonvec.</span><span class="ty">NDArray</span> <span class="kw">raise</span> <span class="ty">@moonvec.</span><span class="ty">Refused</span></div>
@@ -1835,7 +1917,41 @@
 <h2>moonvec/fft</h2>
 <p class="pkg-note">1D/2D complex and real Fast Fourier Transforms and sample frequency grids.</p>
 </header>
+<div class="api-group"><h3>Types</h3>
+<article class="entry" id="api-moonvec-fft-DctKind">
+<div class="signature"><span class="kw">pub(all)</span> <span class="kw">enum</span> <span class="nm">DctKind</span> {
+  <span class="ty">Type1</span>
+  <span class="ty">Type2</span>
+  <span class="ty">Type3</span>
+  <span class="ty">Type4</span>
+}</div>
+<div class="doc"><p>Type of Discrete Cosine or Sine Transform.</p></div>
+</article>
+<article class="entry" id="api-moonvec-fft-DctNorm">
+<div class="signature"><span class="kw">pub(all)</span> <span class="kw">enum</span> <span class="nm">DctNorm</span> {
+  <span class="ty">Backward</span>
+  <span class="ty">Ortho</span>
+  <span class="ty">Forward</span>
+}</div>
+<div class="doc"><p>Normalization convention matching <code>scipy.fft</code>.</p></div>
+</article>
+</div>
 <div class="api-group"><h3>Functions</h3>
+<article class="entry" id="api-moonvec-fft-dct">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">dct</span>(<span class="ty">Array</span>[<span class="ty">Double</span>], kind? : <span class="ty">DctKind</span>, norm? : <span class="ty">DctNorm</span>) -&gt; <span class="ty">Array</span>[<span class="ty">Double</span>]</div>
+<div class="doc"><p>1D Discrete Cosine Transform (Types I-IV).</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Double]</td><td></td></tr><tr><td>kind</td><td>DctKind</td><td>optional</td></tr><tr><td>norm</td><td>DctNorm</td><td>optional</td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-fft-dct2">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">dct2</span>(<span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">Double</span>]], kind? : <span class="ty">DctKind</span>, norm? : <span class="ty">DctNorm</span>) -&gt; <span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">Double</span>]]</div>
+<div class="doc"><p>2D Discrete Cosine Transform applied separably along rows then columns.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Array[Double]]</td><td></td></tr><tr><td>kind</td><td>DctKind</td><td>optional</td></tr><tr><td>norm</td><td>DctNorm</td><td>optional</td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-fft-dst">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">dst</span>(<span class="ty">Array</span>[<span class="ty">Double</span>], kind? : <span class="ty">DctKind</span>, norm? : <span class="ty">DctNorm</span>) -&gt; <span class="ty">Array</span>[<span class="ty">Double</span>]</div>
+<div class="doc"><p>1D Discrete Sine Transform (Types I-IV).</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Double]</td><td></td></tr><tr><td>kind</td><td>DctKind</td><td>optional</td></tr><tr><td>norm</td><td>DctNorm</td><td>optional</td></tr></tbody></table>
+</article>
 <article class="entry" id="api-moonvec-fft-fft">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">fft</span>(<span class="ty">Array</span>[<span class="ty">@moonnum.</span><span class="ty">Complex</span>]) -&gt; <span class="ty">Array</span>[<span class="ty">@moonnum.</span><span class="ty">Complex</span>]</div>
 <div class="doc"><p>1D complex Discrete Fourier Transform.</p></div>
@@ -1851,6 +1967,26 @@
 <div class="doc"><p>Sample frequencies for an <code>n</code>-point DFT with sample spacing <code>d</code>.</p></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Int32</td><td></td></tr><tr><td>d</td><td>Double</td><td>optional</td></tr></tbody></table>
 </article>
+<article class="entry" id="api-moonvec-fft-fftshift">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">fftshift</span>(<span class="ty">Array</span>[<span class="ty">@moonnum.</span><span class="ty">Complex</span>]) -&gt; <span class="ty">Array</span>[<span class="ty">@moonnum.</span><span class="ty">Complex</span>]</div>
+<div class="doc"><p>Shifts the zero-frequency component to the center of the spectrum.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[@moonnum.Complex]</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-fft-idct">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">idct</span>(<span class="ty">Array</span>[<span class="ty">Double</span>], kind? : <span class="ty">DctKind</span>, norm? : <span class="ty">DctNorm</span>) -&gt; <span class="ty">Array</span>[<span class="ty">Double</span>]</div>
+<div class="doc"><p>1D inverse Discrete Cosine Transform (Types I-IV).</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Double]</td><td></td></tr><tr><td>kind</td><td>DctKind</td><td>optional</td></tr><tr><td>norm</td><td>DctNorm</td><td>optional</td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-fft-idct2">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">idct2</span>(<span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">Double</span>]], kind? : <span class="ty">DctKind</span>, norm? : <span class="ty">DctNorm</span>) -&gt; <span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">Double</span>]]</div>
+<div class="doc"><p>2D inverse Discrete Cosine Transform.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Array[Double]]</td><td></td></tr><tr><td>kind</td><td>DctKind</td><td>optional</td></tr><tr><td>norm</td><td>DctNorm</td><td>optional</td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-fft-idst">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">idst</span>(<span class="ty">Array</span>[<span class="ty">Double</span>], kind? : <span class="ty">DctKind</span>, norm? : <span class="ty">DctNorm</span>) -&gt; <span class="ty">Array</span>[<span class="ty">Double</span>]</div>
+<div class="doc"><p>1D inverse Discrete Sine Transform (Types I-IV).</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Double]</td><td></td></tr><tr><td>kind</td><td>DctKind</td><td>optional</td></tr><tr><td>norm</td><td>DctNorm</td><td>optional</td></tr></tbody></table>
+</article>
 <article class="entry" id="api-moonvec-fft-ifft">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">ifft</span>(<span class="ty">Array</span>[<span class="ty">@moonnum.</span><span class="ty">Complex</span>]) -&gt; <span class="ty">Array</span>[<span class="ty">@moonnum.</span><span class="ty">Complex</span>]</div>
 <div class="doc"><p>1D inverse complex Discrete Fourier Transform.</p></div>
@@ -1861,15 +1997,30 @@
 <div class="doc"><p>2D inverse complex FFT.</p></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Array[@moonnum.Complex]]</td><td></td></tr></tbody></table>
 </article>
+<article class="entry" id="api-moonvec-fft-ifftshift">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">ifftshift</span>(<span class="ty">Array</span>[<span class="ty">@moonnum.</span><span class="ty">Complex</span>]) -&gt; <span class="ty">Array</span>[<span class="ty">@moonnum.</span><span class="ty">Complex</span>]</div>
+<div class="doc"><p>Inverse of <code>fftshift</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[@moonnum.Complex]</td><td></td></tr></tbody></table>
+</article>
 <article class="entry" id="api-moonvec-fft-irfft">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">irfft</span>(<span class="ty">Array</span>[<span class="ty">@moonnum.</span><span class="ty">Complex</span>], n? : <span class="ty">Int32</span>) -&gt; <span class="ty">Array</span>[<span class="ty">Double</span>]</div>
 <div class="doc"><p>Inverse of <code>rfft</code> reconstructing a real sequence of length <code>n</code>.</p></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[@moonnum.Complex]</td><td></td></tr><tr><td>n</td><td>Int32</td><td>optional</td></tr></tbody></table>
 </article>
+<article class="entry" id="api-moonvec-fft-irfft2">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">irfft2</span>(<span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">@moonnum.</span><span class="ty">Complex</span>]], cols? : <span class="ty">Int32</span>) -&gt; <span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">Double</span>]]</div>
+<div class="doc"><p>Inverse of <code>rfft2</code> reconstructing a real <code>rows x cols</code> matrix.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Array[@moonnum.Complex]]</td><td></td></tr><tr><td>cols</td><td>Int32</td><td>optional</td></tr></tbody></table>
+</article>
 <article class="entry" id="api-moonvec-fft-rfft">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">rfft</span>(<span class="ty">Array</span>[<span class="ty">Double</span>]) -&gt; <span class="ty">Array</span>[<span class="ty">@moonnum.</span><span class="ty">Complex</span>]</div>
 <div class="doc"><p>1D real-input FFT returning the <code>n / 2 + 1</code> non-negative frequencies.</p></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Double]</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-fft-rfft2">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">rfft2</span>(<span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">Double</span>]]) -&gt; <span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">@moonnum.</span><span class="ty">Complex</span>]]</div>
+<div class="doc"><p>2D real-input FFT returning <code>rows x (cols / 2 + 1)</code> non-negative horizontal frequencies.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Array[Double]]</td><td></td></tr></tbody></table>
 </article>
 <article class="entry" id="api-moonvec-fft-rfftfreq">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">rfftfreq</span>(<span class="ty">Int32</span>, d? : <span class="ty">Double</span>) -&gt; <span class="ty">Array</span>[<span class="ty">Double</span>]</div>
@@ -1941,6 +2092,46 @@
 }</div>
 <div class="doc"><p>Sparse direct factorization variant.</p></div>
 </article>
+<article class="entry" id="api-moonvec-sparse-Ic0">
+<div class="signature"><span class="kw">pub</span> <span class="kw">struct</span> <span class="nm">Ic0</span> {
+  rows : <span class="ty">Int32</span>
+  l_indptr : <span class="ty">Array</span>[<span class="ty">Int32</span>]
+  l_indices : <span class="ty">Array</span>[<span class="ty">Int32</span>]
+  l_data : <span class="ty">Array</span>[<span class="ty">Double</span>]
+}</div>
+<div class="doc"><p>Incomplete Cholesky factorization with zero fill-in (<code>IC(0)</code>) for SPD CSR matrices.</p></div>
+<div class="doc"><p>Operator forms:</p></div><ul class="members"><li>Preconditioner for Ic0</li></ul>
+</article>
+<article class="entry" id="api-moonvec-sparse-Ic0-build">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">Ic0::build</span>(<span class="ty">Csr</span>) -&gt; <span class="ty">Self</span></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Csr</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-sparse-Ilu0">
+<div class="signature"><span class="kw">pub</span> <span class="kw">struct</span> <span class="nm">Ilu0</span> {
+  rows : <span class="ty">Int32</span>
+  indptr : <span class="ty">Array</span>[<span class="ty">Int32</span>]
+  indices : <span class="ty">Array</span>[<span class="ty">Int32</span>]
+  lu : <span class="ty">Array</span>[<span class="ty">Double</span>]
+  diag_pos : <span class="ty">Array</span>[<span class="ty">Int32</span>]
+}</div>
+<div class="doc"><p>Incomplete LU factorization with zero fill-in (<code>ILU(0)</code>) on a CSR pattern.</p></div>
+<div class="doc"><p>Operator forms:</p></div><ul class="members"><li>Preconditioner for Ilu0</li></ul>
+</article>
+<article class="entry" id="api-moonvec-sparse-Ilu0-build">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">Ilu0::build</span>(<span class="ty">Csr</span>) -&gt; <span class="ty">Self</span></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Csr</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-sparse-JacobiPrecond">
+<div class="signature"><span class="kw">pub</span> <span class="kw">struct</span> <span class="nm">JacobiPrecond</span> {
+  inv_diag : <span class="ty">Array</span>[<span class="ty">Double</span>]
+}</div>
+<div class="doc"><p>Diagonal (Jacobi) preconditioner <code>M = diag(A)</code>.</p></div>
+<div class="doc"><p>Operator forms:</p></div><ul class="members"><li>Preconditioner for JacobiPrecond</li></ul>
+</article>
+<article class="entry" id="api-moonvec-sparse-JacobiPrecond-build">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">JacobiPrecond::build</span>(<span class="ty">Csr</span>) -&gt; <span class="ty">Self</span></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Csr</td><td></td></tr></tbody></table>
+</article>
 <article class="entry" id="api-moonvec-sparse-NumericFactor">
 <div class="signature"><span class="kw">pub</span> <span class="kw">struct</span> <span class="nm">NumericFactor</span> {
   symbolic : <span class="ty">SymbolicAnalysis</span>
@@ -1983,6 +2174,19 @@
   <span class="ty">NestedDissection</span>
 }</div>
 <div class="doc"><p>Fill-reducing permutation strategies.</p></div>
+</article>
+<article class="entry" id="api-moonvec-sparse-SsorPrecond">
+<div class="signature"><span class="kw">pub</span> <span class="kw">struct</span> <span class="nm">SsorPrecond</span> {
+  a : <span class="ty">Csr</span>
+  diag : <span class="ty">Array</span>[<span class="ty">Double</span>]
+  omega : <span class="ty">Double</span>
+}</div>
+<div class="doc"><p>Symmetric Successive Over-Relaxation (SSOR) preconditioner.</p></div>
+<div class="doc"><p>Operator forms:</p></div><ul class="members"><li>Preconditioner for SsorPrecond</li></ul>
+</article>
+<article class="entry" id="api-moonvec-sparse-SsorPrecond-build">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">SsorPrecond::build</span>(<span class="ty">Csr</span>, omega? : <span class="ty">Double</span>) -&gt; <span class="ty">Self</span></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Csr</td><td></td></tr><tr><td>omega</td><td>Double</td><td>optional</td></tr></tbody></table>
 </article>
 <article class="entry" id="api-moonvec-sparse-SymbolicAnalysis">
 <div class="signature"><span class="kw">pub</span> <span class="kw">struct</span> <span class="nm">SymbolicAnalysis</span> {
@@ -2046,6 +2250,11 @@
 <div class="doc"><p>Conjugate Gradient solver for symmetric positive-definite <code>A * x = b</code>.</p></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Csr</td><td></td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>tol</td><td>Double</td><td>optional</td></tr><tr><td>max_iter</td><td>Int32</td><td>optional</td></tr></tbody></table>
 </article>
+<article class="entry" id="api-moonvec-sparse-cg-precond">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">P</span> : <span class="ty">Preconditioner</span>] <span class="nm">cg_precond</span>(<span class="ty">Csr</span>, <span class="ty">ArrayView</span>[<span class="ty">Double</span>], <span class="ty">P</span>, tol? : <span class="ty">Double</span>, max_iter? : <span class="ty">Int32</span>) -&gt; (<span class="ty">Array</span>[<span class="ty">Double</span>], <span class="ty">Int32</span>)</div>
+<div class="doc"><p>Preconditioned Conjugate Gradient solver returning <code>(x, iterations)</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Csr</td><td></td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>—</td><td>P</td><td></td></tr><tr><td>tol</td><td>Double</td><td>optional</td></tr><tr><td>max_iter</td><td>Int32</td><td>optional</td></tr></tbody></table>
+</article>
 <article class="entry" id="api-moonvec-sparse-colamd">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">colamd</span>(<span class="ty">Csr</span>) -&gt; <span class="ty">Array</span>[<span class="ty">Int32</span>]</div>
 <div class="doc"><p>Column Approximate Minimum Degree ordering on the column intersection graph of <code>A</code> (<code>A^T A</code>).</p></div>
@@ -2066,10 +2275,25 @@
 <div class="doc"><p>Restarted GMRES(<code>m</code>) solver for general non-symmetric sparse systems <code>A * x = b</code>.</p></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Csr</td><td></td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>tol</td><td>Double</td><td>optional</td></tr><tr><td>restart</td><td>Int32</td><td>optional</td></tr><tr><td>max_iter</td><td>Int32</td><td>optional</td></tr></tbody></table>
 </article>
+<article class="entry" id="api-moonvec-sparse-gmres-precond">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span>[<span class="ty">P</span> : <span class="ty">Preconditioner</span>] <span class="nm">gmres_precond</span>(<span class="ty">Csr</span>, <span class="ty">ArrayView</span>[<span class="ty">Double</span>], <span class="ty">P</span>, tol? : <span class="ty">Double</span>, restart? : <span class="ty">Int32</span>, max_iter? : <span class="ty">Int32</span>) -&gt; (<span class="ty">Array</span>[<span class="ty">Double</span>], <span class="ty">Int32</span>)</div>
+<div class="doc"><p>Left-preconditioned restarted GMRES(<code>m</code>) returning <code>(x, total_iters)</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Csr</td><td></td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>—</td><td>P</td><td></td></tr><tr><td>tol</td><td>Double</td><td>optional</td></tr><tr><td>restart</td><td>Int32</td><td>optional</td></tr><tr><td>max_iter</td><td>Int32</td><td>optional</td></tr></tbody></table>
+</article>
 <article class="entry" id="api-moonvec-sparse-ldlt-solve">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">ldlt_solve</span>(<span class="ty">Csr</span>, <span class="ty">ArrayView</span>[<span class="ty">Double</span>]) -&gt; <span class="ty">Array</span>[<span class="ty">Double</span>]</div>
 <div class="doc"><p>Convenience symmetric <code>LDL^T</code> solve with AMD fill-reducing ordering.</p></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Csr</td><td></td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-sparse-lsmr">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">lsmr</span>(<span class="ty">Csr</span>, <span class="ty">ArrayView</span>[<span class="ty">Double</span>], damp? : <span class="ty">Double</span>, tol? : <span class="ty">Double</span>, max_iter? : <span class="ty">Int32</span>) -&gt; (<span class="ty">Array</span>[<span class="ty">Double</span>], <span class="ty">Int32</span>)</div>
+<div class="doc"><p>Least Squares Minimum Residual (LSMR) solver for <code>min ||A x - b||^2 + damp^2 ||x||^2</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Csr</td><td></td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>damp</td><td>Double</td><td>optional</td></tr><tr><td>tol</td><td>Double</td><td>optional</td></tr><tr><td>max_iter</td><td>Int32</td><td>optional</td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-sparse-minres">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">minres</span>(<span class="ty">Csr</span>, <span class="ty">ArrayView</span>[<span class="ty">Double</span>], tol? : <span class="ty">Double</span>, max_iter? : <span class="ty">Int32</span>) -&gt; (<span class="ty">Array</span>[<span class="ty">Double</span>], <span class="ty">Int32</span>)</div>
+<div class="doc"><p>Minimum Residual (MINRES) solver for symmetric (possibly indefinite) CSR systems.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Csr</td><td></td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>tol</td><td>Double</td><td>optional</td></tr><tr><td>max_iter</td><td>Int32</td><td>optional</td></tr></tbody></table>
 </article>
 <article class="entry" id="api-moonvec-sparse-nested-dissection">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">nested_dissection</span>(<span class="ty">Csr</span>) -&gt; <span class="ty">Array</span>[<span class="ty">Int32</span>]</div>
@@ -2110,6 +2334,14 @@
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">transpose</span>(<span class="ty">Csr</span>) -&gt; <span class="ty">Csr</span></div>
 <div class="doc"><p>Sparse matrix transpose.</p></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Csr</td><td></td></tr></tbody></table>
+</article>
+</div>
+<div class="api-group"><h3>Traits</h3>
+<article class="entry" id="api-moonvec-sparse-Preconditioner">
+<div class="signature"><span class="kw">pub(open)</span> <span class="kw">trait</span> <span class="ty">Preconditioner</span> {
+  <span class="kw">fn</span> apply(<span class="ty">Self</span>, <span class="ty">ArrayView</span>[<span class="ty">Double</span>]) -&gt; <span class="ty">Array</span>[<span class="ty">Double</span>]
+}</div>
+<div class="doc"><p>Linear preconditioner applying <code>M^{-1} * r</code> in Krylov solvers.</p></div>
 </article>
 </div>
 </section>
@@ -2200,6 +2432,58 @@
 <div class="doc"><p>Returns <code>n</code> Chebyshev nodes of the first kind mapped to <code>[a, b]</code>.</p></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Int32</td><td></td></tr><tr><td>a</td><td>Double</td><td>optional</td></tr><tr><td>b</td><td>Double</td><td>optional</td></tr></tbody></table>
 </article>
+<article class="entry" id="api-moonvec-interp-GridMethod">
+<div class="signature"><span class="kw">pub(all)</span> <span class="kw">enum</span> <span class="nm">GridMethod</span> {
+  <span class="ty">Linear</span>
+  <span class="ty">Nearest</span>
+}</div>
+<div class="doc"><p>Interpolation method for <code>RegularGrid</code>.</p></div>
+</article>
+<article class="entry" id="api-moonvec-interp-RbfInterp">
+<div class="signature"><span class="kw">pub</span> <span class="kw">struct</span> <span class="nm">RbfInterp</span> {
+  points : <span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">Double</span>]]
+  weights : <span class="ty">Array</span>[<span class="ty">Double</span>]
+  poly : <span class="ty">Array</span>[<span class="ty">Double</span>]
+  kernel : <span class="ty">RbfKernel</span>
+  epsilon : <span class="ty">Double</span>
+}</div>
+<div class="doc"><p>Scattered-data Radial Basis Function interpolator with linear polynomial tail.</p></div>
+</article>
+<article class="entry" id="api-moonvec-interp-RbfInterp-eval">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">RbfInterp::eval</span>(<span class="ty">Self</span>, <span class="ty">ArrayView</span>[<span class="ty">Double</span>]) -&gt; <span class="ty">Double</span></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>self</td><td>Self</td><td>the receiver</td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-interp-RbfInterp-fit">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">RbfInterp::fit</span>(<span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">Double</span>]], <span class="ty">Array</span>[<span class="ty">Double</span>], kernel? : <span class="ty">RbfKernel</span>, epsilon? : <span class="ty">Double</span>, smoothing? : <span class="ty">Double</span>) -&gt; <span class="ty">Self</span> <span class="kw">raise</span> <span class="ty">@moonvec.</span><span class="ty">Refused</span></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Array[Double]]</td><td></td></tr><tr><td>—</td><td>Array[Double]</td><td></td></tr><tr><td>kernel</td><td>RbfKernel</td><td>optional</td></tr><tr><td>epsilon</td><td>Double</td><td>optional</td></tr><tr><td>smoothing</td><td>Double</td><td>optional</td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-interp-RbfKernel">
+<div class="signature"><span class="kw">pub(all)</span> <span class="kw">enum</span> <span class="nm">RbfKernel</span> {
+  <span class="ty">ThinPlateSpline</span>
+  <span class="ty">Multiquadric</span>
+  <span class="ty">Gaussian</span>
+  <span class="ty">Cubic</span>
+  <span class="ty">Linear</span>
+}</div>
+<div class="doc"><p>Radial Basis Function kernel family.</p></div>
+</article>
+<article class="entry" id="api-moonvec-interp-RegularGrid">
+<div class="signature"><span class="kw">pub</span> <span class="kw">struct</span> <span class="nm">RegularGrid</span> {
+  axes : <span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">Double</span>]]
+  values : <span class="ty">Array</span>[<span class="ty">Double</span>]
+  strides : <span class="ty">Array</span>[<span class="ty">Int32</span>]
+  mode : <span class="ty">GridMethod</span>
+}</div>
+<div class="doc"><p>Tensor-product N-dimensional regular grid interpolator.</p></div>
+</article>
+<article class="entry" id="api-moonvec-interp-RegularGrid-eval">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">RegularGrid::eval</span>(<span class="ty">Self</span>, <span class="ty">ArrayView</span>[<span class="ty">Double</span>]) -&gt; <span class="ty">Double</span></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>self</td><td>Self</td><td>the receiver</td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-interp-RegularGrid-new">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">RegularGrid::new</span>(<span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">Double</span>]], <span class="ty">Array</span>[<span class="ty">Double</span>], mode? : <span class="ty">GridMethod</span>) -&gt; <span class="ty">Self</span> <span class="kw">raise</span> <span class="ty">@moonvec.</span><span class="ty">Refused</span></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Array[Double]]</td><td></td></tr><tr><td>—</td><td>Array[Double]</td><td></td></tr><tr><td>mode</td><td>GridMethod</td><td>optional</td></tr></tbody></table>
+</article>
 <article class="entry" id="api-moonvec-interp-Spline">
 <div class="signature"><span class="kw">pub</span> <span class="kw">struct</span> <span class="nm">Spline</span> {
   xs : <span class="ty">Array</span>[<span class="ty">Double</span>]
@@ -2220,6 +2504,11 @@
 </article>
 </div>
 <div class="api-group"><h3>Functions</h3>
+<article class="entry" id="api-moonvec-interp-akima">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">akima</span>(<span class="ty">ArrayView</span>[<span class="ty">Double</span>], <span class="ty">ArrayView</span>[<span class="ty">Double</span>], <span class="ty">Double</span>) -&gt; <span class="ty">Double</span></div>
+<div class="doc"><p>1D Akima piecewise cubic interpolation (robust against outliers and overshoots).</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>—</td><td>Double</td><td></td></tr></tbody></table>
+</article>
 <article class="entry" id="api-moonvec-interp-bary">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">bary</span>(<span class="ty">ArrayView</span>[<span class="ty">Double</span>], <span class="ty">ArrayView</span>[<span class="ty">Double</span>], <span class="ty">Double</span>) -&gt; <span class="ty">Double</span></div>
 <div class="doc"><p>Barycentric Lagrange polynomial interpolation through <code>(xs, ys)</code>.</p></div>
@@ -2248,7 +2537,31 @@
 <h2>moonvec/quad</h2>
 <p class="pkg-note">Trapezoidal, Simpson, Romberg, Gauss-Legendre, adaptive quadrature, and finite differences.</p>
 </header>
+<div class="api-group"><h3>Types</h3>
+<article class="entry" id="api-moonvec-quad-OdeSolution">
+<div class="signature"><span class="kw">pub(all)</span> <span class="kw">struct</span> <span class="nm">OdeSolution</span> {
+  t : <span class="ty">Array</span>[<span class="ty">Double</span>]
+  y : <span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">Double</span>]]
+  nfev : <span class="ty">Int32</span>
+  success : <span class="ty">Bool</span>
+}</div>
+<div class="doc"><p>Solution trajectory returned by <code>ode_rk45</code> and <code>ode_bdf2</code>.</p></div>
+</article>
+<article class="entry" id="api-moonvec-quad-QuadResult">
+<div class="signature"><span class="kw">pub(all)</span> <span class="kw">struct</span> <span class="nm">QuadResult</span> {
+  value : <span class="ty">Double</span>
+  abserr : <span class="ty">Double</span>
+  evals : <span class="ty">Int32</span>
+}</div>
+<div class="doc"><p>Result of adaptive Gauss-Kronrod quadrature.</p></div>
+</article>
+</div>
 <div class="api-group"><h3>Functions</h3>
+<article class="entry" id="api-moonvec-quad-cubature">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">cubature</span>((<span class="ty">ArrayView</span>[<span class="ty">Double</span>]) -&gt; <span class="ty">Double</span>, <span class="ty">ArrayView</span>[<span class="ty">Double</span>], <span class="ty">ArrayView</span>[<span class="ty">Double</span>], order? : <span class="ty">Int32</span>) -&gt; <span class="ty">Double</span></div>
+<div class="doc"><p>N-dimensional tensor-product Gauss-Legendre cubature over <code>[lower, upper]</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>(ArrayView[Double]) -&gt; Double</td><td></td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>order</td><td>Int32</td><td>optional</td></tr></tbody></table>
+</article>
 <article class="entry" id="api-moonvec-quad-diff">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">diff</span>((<span class="ty">Double</span>) -&gt; <span class="ty">Double</span>, <span class="ty">Double</span>, h? : <span class="ty">Double</span>) -&gt; <span class="ty">Double</span></div>
 <div class="doc"><p>Central finite-difference derivative of <code>f</code> at <code>x</code>.</p></div>
@@ -2259,10 +2572,25 @@
 <div class="doc"><p>5-point Gauss-Legendre quadrature on <code>[a, b]</code>.</p></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>(Double) -&gt; Double</td><td></td></tr><tr><td>—</td><td>Double</td><td></td></tr><tr><td>—</td><td>Double</td><td></td></tr></tbody></table>
 </article>
+<article class="entry" id="api-moonvec-quad-gk15">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">gk15</span>((<span class="ty">Double</span>) -&gt; <span class="ty">Double</span>, <span class="ty">Double</span>, <span class="ty">Double</span>, tol? : <span class="ty">Double</span>, max_depth? : <span class="ty">Int32</span>) -&gt; <span class="ty">QuadResult</span></div>
+<div class="doc"><p>Adaptive 15-point Gauss-Kronrod quadrature on <code>[a, b]</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>(Double) -&gt; Double</td><td></td></tr><tr><td>—</td><td>Double</td><td></td></tr><tr><td>—</td><td>Double</td><td></td></tr><tr><td>tol</td><td>Double</td><td>optional</td></tr><tr><td>max_depth</td><td>Int32</td><td>optional</td></tr></tbody></table>
+</article>
 <article class="entry" id="api-moonvec-quad-grad">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">grad</span>((<span class="ty">ArrayView</span>[<span class="ty">Double</span>]) -&gt; <span class="ty">Double</span>, <span class="ty">ArrayView</span>[<span class="ty">Double</span>], h? : <span class="ty">Double</span>) -&gt; <span class="ty">Array</span>[<span class="ty">Double</span>]</div>
 <div class="doc"><p>Central finite-difference gradient of scalar field <code>f</code> at <code>x</code>.</p></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>(ArrayView[Double]) -&gt; Double</td><td></td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>h</td><td>Double</td><td>optional</td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-quad-ode-bdf2">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">ode_bdf2</span>((<span class="ty">Double</span>, <span class="ty">ArrayView</span>[<span class="ty">Double</span>]) -&gt; <span class="ty">Array</span>[<span class="ty">Double</span>], <span class="ty">Double</span>, <span class="ty">Double</span>, <span class="ty">ArrayView</span>[<span class="ty">Double</span>], dt? : <span class="ty">Double</span>, tol? : <span class="ty">Double</span>, max_newton? : <span class="ty">Int32</span>) -&gt; <span class="ty">OdeSolution</span></div>
+<div class="doc"><p>Implicit 2-step Backward Differentiation Formula (BDF2) with finite-difference Newton iteration for stiff ODEs <code>y' = f(t, y)</code> on <code>[t0, t1]</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>(Double, ArrayView[Double]) -&gt; Array[Double]</td><td></td></tr><tr><td>—</td><td>Double</td><td></td></tr><tr><td>—</td><td>Double</td><td></td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>dt</td><td>Double</td><td>optional</td></tr><tr><td>tol</td><td>Double</td><td>optional</td></tr><tr><td>max_newton</td><td>Int32</td><td>optional</td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-quad-ode-rk45">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">ode_rk45</span>((<span class="ty">Double</span>, <span class="ty">ArrayView</span>[<span class="ty">Double</span>]) -&gt; <span class="ty">Array</span>[<span class="ty">Double</span>], <span class="ty">Double</span>, <span class="ty">Double</span>, <span class="ty">ArrayView</span>[<span class="ty">Double</span>], rtol? : <span class="ty">Double</span>, atol? : <span class="ty">Double</span>, max_steps? : <span class="ty">Int32</span>) -&gt; <span class="ty">OdeSolution</span></div>
+<div class="doc"><p>Adaptive Dormand-Prince 5(4) Runge-Kutta solver for <code>y' = f(t, y)</code> on <code>[t0, t1]</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>(Double, ArrayView[Double]) -&gt; Array[Double]</td><td></td></tr><tr><td>—</td><td>Double</td><td></td></tr><tr><td>—</td><td>Double</td><td></td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>rtol</td><td>Double</td><td>optional</td></tr><tr><td>atol</td><td>Double</td><td>optional</td></tr><tr><td>max_steps</td><td>Int32</td><td>optional</td></tr></tbody></table>
 </article>
 <article class="entry" id="api-moonvec-quad-quad">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">quad</span>((<span class="ty">Double</span>) -&gt; <span class="ty">Double</span>, <span class="ty">Double</span>, <span class="ty">Double</span>, tol? : <span class="ty">Double</span>) -&gt; <span class="ty">Double</span></div>
@@ -2298,10 +2626,25 @@
 <div class="doc"><p>Pairwise distance matrix between <code>xs</code> and <code>ys</code> using <code>metric</code>.</p></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Array[Double]]</td><td></td></tr><tr><td>—</td><td>Array[Array[Double]]</td><td></td></tr><tr><td>metric</td><td>(ArrayView[Double], ArrayView[Double]) -&gt; Double</td><td>optional</td></tr></tbody></table>
 </article>
+<article class="entry" id="api-moonvec-dist-cdist-ndarray">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">cdist_ndarray</span>(<span class="ty">@moonvec.</span><span class="ty">NDArray</span>, <span class="ty">@moonvec.</span><span class="ty">NDArray</span>, metric? : (<span class="ty">ArrayView</span>[<span class="ty">Double</span>], <span class="ty">ArrayView</span>[<span class="ty">Double</span>]) -&gt; <span class="ty">Double</span>) -&gt; <span class="ty">@moonvec.</span><span class="ty">NDArray</span> <span class="kw">raise</span> <span class="ty">@moonvec.</span><span class="ty">Refused</span></div>
+<div class="doc"><p>Pairwise distance matrix over 2D <code>NDArray</code> inputs <code>[m, d]</code> and <code>[n, d]</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>@moonvec.NDArray</td><td></td></tr><tr><td>—</td><td>@moonvec.NDArray</td><td></td></tr><tr><td>metric</td><td>(ArrayView[Double], ArrayView[Double]) -&gt; Double</td><td>optional</td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-dist-chebyshev">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">chebyshev</span>(<span class="ty">ArrayView</span>[<span class="ty">Double</span>], <span class="ty">ArrayView</span>[<span class="ty">Double</span>]) -&gt; <span class="ty">Double</span></div>
+<div class="doc"><p>Chebyshev (L-infinity) distance <code>max_i |a_i - b_i|</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr></tbody></table>
+</article>
 <article class="entry" id="api-moonvec-dist-cos">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">cos</span>(<span class="ty">ArrayView</span>[<span class="ty">Double</span>], <span class="ty">ArrayView</span>[<span class="ty">Double</span>]) -&gt; <span class="ty">Double</span></div>
 <div class="doc"><p>Cosine distance <code>1.0 - dot(a, b) / (||a|| * ||b||)</code>.</p></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-dist-cos-i8">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">cos_i8</span>(<span class="ty">ArrayView</span>[<span class="ty">Int32</span>], <span class="ty">ArrayView</span>[<span class="ty">Int32</span>]) -&gt; <span class="ty">Double</span></div>
+<div class="doc"><p>Cosine distance for integer-quantized (<code>i8</code>-range) vectors.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>ArrayView[Int32]</td><td></td></tr><tr><td>—</td><td>ArrayView[Int32]</td><td></td></tr></tbody></table>
 </article>
 <article class="entry" id="api-moonvec-dist-dot">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">dot</span>(<span class="ty">ArrayView</span>[<span class="ty">Double</span>], <span class="ty">ArrayView</span>[<span class="ty">Double</span>]) -&gt; <span class="ty">Double</span></div>
@@ -2310,6 +2653,11 @@
 <article class="entry" id="api-moonvec-dist-hamming">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">hamming</span>(<span class="ty">ArrayView</span>[<span class="ty">Int32</span>], <span class="ty">ArrayView</span>[<span class="ty">Int32</span>]) -&gt; <span class="ty">Int32</span></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>ArrayView[Int32]</td><td></td></tr><tr><td>—</td><td>ArrayView[Int32]</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-dist-hamming-bits">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">hamming_bits</span>(<span class="ty">ArrayView</span>[<span class="ty">Byte</span>], <span class="ty">ArrayView</span>[<span class="ty">Byte</span>]) -&gt; <span class="ty">Int32</span></div>
+<div class="doc"><p>Bit-level Hamming distance between packed byte vectors.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>ArrayView[Byte]</td><td></td></tr><tr><td>—</td><td>ArrayView[Byte]</td><td></td></tr></tbody></table>
 </article>
 <article class="entry" id="api-moonvec-dist-jaccard">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">jaccard</span>(<span class="ty">ArrayView</span>[<span class="ty">Bool</span>], <span class="ty">ArrayView</span>[<span class="ty">Bool</span>]) -&gt; <span class="ty">Double</span></div>
@@ -2326,6 +2674,11 @@
 <article class="entry" id="api-moonvec-dist-l2-sq">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">l2_sq</span>(<span class="ty">ArrayView</span>[<span class="ty">Double</span>], <span class="ty">ArrayView</span>[<span class="ty">Double</span>]) -&gt; <span class="ty">Double</span></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-dist-mahalanobis">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">mahalanobis</span>(<span class="ty">ArrayView</span>[<span class="ty">Double</span>], <span class="ty">ArrayView</span>[<span class="ty">Double</span>], <span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">Double</span>]]) -&gt; <span class="ty">Double</span></div>
+<div class="doc"><p>Mahalanobis distance <code>sqrt((a - b)^T inv_cov (a - b))</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>—</td><td>Array[Array[Double]]</td><td></td></tr></tbody></table>
 </article>
 <article class="entry" id="api-moonvec-dist-pdist">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">pdist</span>(<span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">Double</span>]], metric? : (<span class="ty">ArrayView</span>[<span class="ty">Double</span>], <span class="ty">ArrayView</span>[<span class="ty">Double</span>]) -&gt; <span class="ty">Double</span>) -&gt; <span class="ty">Array</span>[<span class="ty">Double</span>]</div>
@@ -2367,6 +2720,7 @@
   ef_search : <span class="ty">Int32</span>
   vecs : <span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">Double</span>]]
   links : <span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">Int32</span>]]
+  deleted : <span class="ty">Array</span>[<span class="ty">Bool</span>]
 }</div>
 <div class="doc"><p>Hierarchical Navigable Small World (<code>Hnsw</code>) approximate nearest-neighbor graph.</p></div>
 </article>
@@ -2374,13 +2728,31 @@
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">Hnsw::add</span>(<span class="ty">Self</span>, <span class="ty">Array</span>[<span class="ty">Double</span>]) -&gt; <span class="ty">Int32</span></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>self</td><td>Self</td><td>the receiver</td></tr><tr><td>—</td><td>Array[Double]</td><td></td></tr></tbody></table>
 </article>
+<article class="entry" id="api-moonvec-index-Hnsw-decode">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">Hnsw::decode</span>(<span class="ty">Bytes</span>) -&gt; <span class="ty">Self</span>?</div>
+<div class="doc"><p>Deserializes an <code>Hnsw</code> index from bytes produced by <code>Hnsw::encode</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Bytes</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-index-Hnsw-encode">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">Hnsw::encode</span>(<span class="ty">Self</span>) -&gt; <span class="ty">Bytes</span></div>
+<div class="doc"><p>Serializes an <code>Hnsw</code> index into deterministic little-endian IEEE 754 bytes.</p></div>
+</article>
 <article class="entry" id="api-moonvec-index-Hnsw-new">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">Hnsw::new</span>(metric? : <span class="ty">Metric</span>, m? : <span class="ty">Int32</span>, ef_search? : <span class="ty">Int32</span>) -&gt; <span class="ty">Self</span></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>metric</td><td>Metric</td><td>optional</td></tr><tr><td>m</td><td>Int32</td><td>optional</td></tr><tr><td>ef_search</td><td>Int32</td><td>optional</td></tr></tbody></table>
 </article>
+<article class="entry" id="api-moonvec-index-Hnsw-remove">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">Hnsw::remove</span>(<span class="ty">Self</span>, <span class="ty">Int32</span>) -&gt; <span class="ty">Bool</span></div>
+<div class="doc"><p>Marks <code>id</code> as deleted (tombstone) so future searches skip it.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>self</td><td>Self</td><td>the receiver</td></tr><tr><td>—</td><td>Int32</td><td></td></tr></tbody></table>
+</article>
 <article class="entry" id="api-moonvec-index-Hnsw-search">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">Hnsw::search</span>(<span class="ty">Self</span>, <span class="ty">ArrayView</span>[<span class="ty">Double</span>], <span class="ty">Int32</span>) -&gt; <span class="ty">Array</span>[(<span class="ty">Int32</span>, <span class="ty">Double</span>)]</div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>self</td><td>Self</td><td>the receiver</td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>—</td><td>Int32</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-index-Hnsw-search-filtered">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">Hnsw::search_filtered</span>(<span class="ty">Self</span>, <span class="ty">ArrayView</span>[<span class="ty">Double</span>], <span class="ty">Int32</span>, (<span class="ty">Int32</span>) -&gt; <span class="ty">Bool</span>) -&gt; <span class="ty">Array</span>[(<span class="ty">Int32</span>, <span class="ty">Double</span>)]</div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>self</td><td>Self</td><td>the receiver</td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>—</td><td>Int32</td><td></td></tr><tr><td>—</td><td>(Int32) -&gt; Bool</td><td></td></tr></tbody></table>
 </article>
 <article class="entry" id="api-moonvec-index-IvfPq">
 <div class="signature"><span class="kw">pub</span> <span class="kw">struct</span> <span class="nm">IvfPq</span> {
@@ -2396,9 +2768,22 @@
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">IvfPq::build</span>(<span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">Double</span>]], nlist? : <span class="ty">Int32</span>, metric? : <span class="ty">Metric</span>) -&gt; <span class="ty">Self</span></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Array[Double]]</td><td></td></tr><tr><td>nlist</td><td>Int32</td><td>optional</td></tr><tr><td>metric</td><td>Metric</td><td>optional</td></tr></tbody></table>
 </article>
+<article class="entry" id="api-moonvec-index-IvfPq-decode">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">IvfPq::decode</span>(<span class="ty">Bytes</span>) -&gt; <span class="ty">Self</span>?</div>
+<div class="doc"><p>Deserializes an <code>IvfPq</code> index from bytes produced by <code>IvfPq::encode</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Bytes</td><td></td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-index-IvfPq-encode">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">IvfPq::encode</span>(<span class="ty">Self</span>) -&gt; <span class="ty">Bytes</span></div>
+<div class="doc"><p>Serializes an <code>IvfPq</code> index into deterministic little-endian IEEE 754 bytes.</p></div>
+</article>
 <article class="entry" id="api-moonvec-index-IvfPq-search">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">IvfPq::search</span>(<span class="ty">Self</span>, <span class="ty">ArrayView</span>[<span class="ty">Double</span>], <span class="ty">Int32</span>, nprobe? : <span class="ty">Int32</span>) -&gt; <span class="ty">Array</span>[(<span class="ty">Int32</span>, <span class="ty">Double</span>)]</div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>self</td><td>Self</td><td>the receiver</td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>—</td><td>Int32</td><td></td></tr><tr><td>nprobe</td><td>Int32</td><td>optional</td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-index-IvfPq-search-filtered">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">IvfPq::search_filtered</span>(<span class="ty">Self</span>, <span class="ty">ArrayView</span>[<span class="ty">Double</span>], <span class="ty">Int32</span>, (<span class="ty">Int32</span>) -&gt; <span class="ty">Bool</span>, nprobe? : <span class="ty">Int32</span>) -&gt; <span class="ty">Array</span>[(<span class="ty">Int32</span>, <span class="ty">Double</span>)]</div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>self</td><td>Self</td><td>the receiver</td></tr><tr><td>—</td><td>ArrayView[Double]</td><td></td></tr><tr><td>—</td><td>Int32</td><td></td></tr><tr><td>—</td><td>(Int32) -&gt; Bool</td><td></td></tr><tr><td>nprobe</td><td>Int32</td><td>optional</td></tr></tbody></table>
 </article>
 <article class="entry" id="api-moonvec-index-KdTree">
 <div class="signature"><span class="kw">pub</span> <span class="kw">struct</span> <span class="nm">KdTree</span> {

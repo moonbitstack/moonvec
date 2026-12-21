@@ -1,11 +1,14 @@
 """Live NumPy/SciPy differential conformance check for moonvec."""
 
 import json
+import os
 import subprocess
 import tempfile
 from pathlib import Path
 
 import numpy as np
+import scipy.fft as sfft
+import scipy.integrate as sint
 import scipy.interpolate as si
 import scipy.linalg as la
 import scipy.sparse as sp
@@ -20,6 +23,7 @@ PROBE_MOON_PKG = """import {
   "moonbitstack/moonvec/sparse" @sparse,
   "moonbitstack/moonvec/interp" @interp,
   "moonbitstack/moonvec/fft" @fft,
+  "moonbitstack/moonvec/quad" @quad,
   "moonbitlang/core/math",
   "moonbitlang/core/json",
 }
@@ -81,6 +85,24 @@ PROBE_MAIN = r"""fn main raise {
   let bf = @vec.from_doubles([1.5, -2.25], [2], dtype=@vec.Bf16).to_doubles()
   let rg = @ragged.Ragged::from_rows([[1.0, 2.0], [], [3.0, 4.0, 5.0]]).row_sums().to_doubles()
 
+  // 7. v0.2.5: Sylvester, continuous & discrete Lyapunov, DCT/DST, rfft2, akima, gk15
+  let syl_a = @vec.matrix([[-1.0, 0.5, 0.0], [0.0, -2.0, 1.0], [0.2, 0.0, -4.0]])
+  let syl_b = @vec.matrix([[-2.0, 1.0], [-1.0, -3.0]])
+  let sq = @vec.matrix([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]])
+  let syl_x = @linalg.solve_sylvester(syl_a, syl_b, sq).to_doubles()
+  let lq = @vec.matrix([[2.0, 0.5, 0.0], [0.5, 1.0, -0.2], [0.0, -0.2, 3.0]])
+  let ly_c = @linalg.solve_lyapunov(syl_a, lq).to_doubles()
+  let da = @vec.matrix([[0.5, 0.2], [-0.1, 0.4]])
+  let dq = @vec.matrix([[1.0, 0.3], [0.3, 2.0]])
+  let ly_d = @linalg.solve_lyapunov(da, dq, discrete=true).to_doubles()
+  let d_in = [1.0, -2.5, 3.25, 0.5, -1.0, 4.0]
+  let dct2_v = @fft.dct(d_in, kind=@fft.Type2, norm=@fft.Ortho)
+  let dst2_v = @fft.dst(d_in, kind=@fft.Type2, norm=@fft.Ortho)
+  let r2_in = [[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0]]
+  let r2_v = @fft.rfft2(r2_in).map(fn(row) { row.map(fn(c) { [c.re, c.im] }) })
+  let ak_v = @interp.akima([0.0, 1.0, 2.0, 3.0, 4.0, 5.0][:], [0.0, 1.0, 0.5, 2.0, 1.5, 3.0][:], 2.5)
+  let gk_v = @quad.gk15(fn(x) { @math.sin(x) }, 0.0, 3.141592653589793).value
+
   let out : Json = {
     "e1": e1,
     "e2": e2,
@@ -96,6 +118,14 @@ PROBE_MAIN = r"""fn main raise {
     "f_spec": f_spec,
     "bf": bf,
     "rg": rg,
+    "syl_x": syl_x,
+    "ly_c": ly_c,
+    "ly_d": ly_d,
+    "dct2_v": dct2_v,
+    "dst2_v": dst2_v,
+    "r2_v": r2_v,
+    "ak_v": ak_v,
+    "gk_v": gk_v,
   }
   println(out.stringify())
 }
@@ -108,13 +138,20 @@ def main():
     try:
         (probe_dir / "moon.pkg").write_text(PROBE_MOON_PKG, encoding="utf-8", newline="\n")
         (probe_dir / "main.mbt").write_text(PROBE_MAIN, encoding="utf-8", newline="\n")
+        cmd = ["moon", "run", "src/_conformance_probe", "--target", "native"]
+        tdir = os.environ.get("MOON_TARGET_DIR")
+        if tdir:
+            cmd.extend(["--target-dir", tdir])
         res = subprocess.run(
-            ["moon", "run", "src/_conformance_probe", "--target", "native"],
+            cmd,
             cwd=ROOT,
             capture_output=True,
             text=True,
-            check=True,
         )
+        if res.returncode != 0:
+            print("STDOUT:", res.stdout)
+            print("STDERR:", res.stderr)
+            raise SystemExit(res.returncode)
         got = json.loads(res.stdout.strip().splitlines()[-1])
     finally:
         for p in probe_dir.glob("*"):
@@ -158,7 +195,28 @@ def main():
 
     np.testing.assert_allclose(got["bf"], [1.5, -2.25], atol=1e-6)
     np.testing.assert_allclose(got["rg"], [3.0, 0.0, 12.0], atol=1e-12)
-    print("conformance: all NumPy/SciPy live differential checks passed (14 groups)")
+
+    sa = np.array([[-1.0, 0.5, 0.0], [0.0, -2.0, 1.0], [0.2, 0.0, -4.0]])
+    sb = np.array([[-2.0, 1.0], [-1.0, -3.0]])
+    sq = np.array([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]])
+    np.testing.assert_allclose(got["syl_x"], la.solve_sylvester(sa, sb, sq).ravel(), atol=1e-11)
+    lq = np.array([[2.0, 0.5, 0.0], [0.5, 1.0, -0.2], [0.0, -0.2, 3.0]])
+    np.testing.assert_allclose(got["ly_c"], la.solve_continuous_lyapunov(sa, lq).ravel(), atol=1e-11)
+    da = np.array([[0.5, 0.2], [-0.1, 0.4]])
+    dq = np.array([[1.0, 0.3], [0.3, 2.0]])
+    np.testing.assert_allclose(got["ly_d"], la.solve_discrete_lyapunov(da, dq).ravel(), atol=1e-11)
+    d_in = np.array([1.0, -2.5, 3.25, 0.5, -1.0, 4.0])
+    np.testing.assert_allclose(got["dct2_v"], sfft.dct(d_in, type=2, norm="ortho"), atol=1e-11)
+    np.testing.assert_allclose(got["dst2_v"], sfft.dst(d_in, type=2, norm="ortho"), atol=1e-11)
+    r2_in = np.array([[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0]])
+    r2_ref = np.fft.rfft2(r2_in)
+    r2_got = np.array([[complex(re, im) for re, im in row] for row in got["r2_v"]])
+    np.testing.assert_allclose(r2_got, r2_ref, atol=1e-11)
+    ak_ref = float(si.Akima1DInterpolator([0, 1, 2, 3, 4, 5], [0, 1, 0.5, 2, 1.5, 3])(2.5))
+    np.testing.assert_allclose(got["ak_v"], ak_ref, atol=1e-11)
+    gk_ref, _ = sint.quad(np.sin, 0.0, np.pi)
+    np.testing.assert_allclose(got["gk_v"], gk_ref, atol=1e-11)
+    print("conformance: all NumPy/SciPy live differential checks passed (22 groups)")
 
 
 if __name__ == "__main__":

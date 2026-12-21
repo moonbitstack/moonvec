@@ -262,3 +262,88 @@ test "solve_triangular, solve_batched, pinv, and expm" {
     true,
   )
 }
+
+///|
+test "schur, eig, qz, solve_sylvester, and solve_lyapunov" {
+  // Non-symmetric 4x4 matrix with both real and complex conjugate eigenvalues
+  let a = @v.matrix([
+    [1.0, 2.0, 0.0, -1.0],
+    [0.0, 0.0, -1.0, 0.5],
+    [0.0, 1.0, 0.0, 0.2],
+    [0.5, 0.0, 1.0, 3.0],
+  ])
+  let (t, z) = schur(a)
+  let rebuilt = @v.matmul(@v.matmul(z, t), @v.transpose(z))
+  assert_eq(largest_difference(rebuilt, a) < 1.0e-11, true)
+  let ztz = @v.matmul(@v.transpose(z), z)
+  assert_eq(largest_difference(ztz, @v.eye(n=4)) < 1.0e-12, true)
+
+  // General eig: verify A * v_j = lambda_j * v_j for every eigenpair
+  let (evals, evecs) = eig(a)
+  assert_eq(evals.shape(), [4])
+  assert_eq(evecs.shape(), [4, 4])
+  let a_vals = a.to_doubles()
+  for j in 0..<4 {
+    let lam = evals.at([j]).to_complex()
+    let mut err_sq = 0.0
+    for r in 0..<4 {
+      let mut ar = 0.0
+      let mut ai = 0.0
+      for c in 0..<4 {
+        let vc = evecs.at([c, j]).to_complex()
+        ar += a_vals[r * 4 + c] * vc.re
+        ai += a_vals[r * 4 + c] * vc.im
+      }
+      let vr = evecs.at([r, j]).to_complex()
+      let lr = lam.re * vr.re - lam.im * vr.im
+      let li = lam.re * vr.im + lam.im * vr.re
+      err_sq += (ar - lr) * (ar - lr) + (ai - li) * (ai - li)
+    }
+    assert_true(err_sq.sqrt() < 1.0e-9)
+  }
+
+  // Generalized real Schur QZ: A = Q S Z^T, B = Q T Z^T
+  let b = @v.matrix([
+    [2.0, 1.0, 0.0, 0.0],
+    [0.5, 3.0, 0.2, 0.0],
+    [0.0, 0.1, 4.0, 1.0],
+    [0.0, 0.0, 0.3, 2.5],
+  ])
+  let (s, tq, q, zq) = qz(a, b)
+  let rec_a = @v.matmul(@v.matmul(q, s), @v.transpose(zq))
+  let rec_b = @v.matmul(@v.matmul(q, tq), @v.transpose(zq))
+  assert_eq(largest_difference(rec_a, a) < 1.0e-10, true)
+  assert_eq(largest_difference(rec_b, b) < 1.0e-10, true)
+  assert_eq(
+    largest_difference(@v.matmul(@v.transpose(q), q), @v.eye(n=4)) < 1.0e-11,
+    true,
+  )
+  assert_eq(
+    largest_difference(@v.matmul(@v.transpose(zq), zq), @v.eye(n=4)) < 1.0e-11,
+    true,
+  )
+
+  // Continuous Sylvester: A X + X B = Q
+  let sb = @v.matrix([[-2.0, 1.0], [-1.0, -3.0]])
+  let sa = @v.matrix([[-1.0, 0.5, 0.0], [0.0, -2.0, 1.0], [0.2, 0.0, -4.0]])
+  let sq = @v.matrix([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]])
+  let sx = solve_sylvester(sa, sb, sq)
+  let s_res = @v.add(@v.matmul(sa, sx), @v.matmul(sx, sb))
+  assert_eq(largest_difference(s_res, sq) < 1.0e-11, true)
+
+  // Continuous Lyapunov: A X + X A^T = Q
+  let lq = @v.matrix([[2.0, 0.5, 0.0], [0.5, 1.0, -0.2], [0.0, -0.2, 3.0]])
+  let lx = solve_lyapunov(sa, lq)
+  let l_res = @v.add(@v.matmul(sa, lx), @v.matmul(lx, @v.transpose(sa)))
+  assert_eq(largest_difference(l_res, lq) < 1.0e-11, true)
+
+  // Discrete Lyapunov: A X A^T - X + Q = 0
+  let da = @v.matrix([[0.5, 0.2], [-0.1, 0.4]])
+  let dq = @v.matrix([[1.0, 0.3], [0.3, 2.0]])
+  let dx = solve_lyapunov(da, dq, discrete=true)
+  let d_res = @v.add(
+    @v.subtract(@v.matmul(@v.matmul(da, dx), @v.transpose(da)), dx),
+    dq,
+  )
+  assert_eq(largest_difference(d_res, @v.zeros([2, 2])) < 1.0e-11, true)
+}

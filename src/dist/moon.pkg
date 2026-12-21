@@ -1,1 +1,4 @@
 // Vectorized pairwise distance and similarity metrics.
+import {
+  "moonbitstack/moonvec" @v,
+}

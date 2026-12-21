@@ -113,3 +113,79 @@ test "five orderings, symbolic/numeric separation, Spd, Sqd, Sid KKT, Lu, and F1
     assert_true(ri.abs() < 1.0e-12)
   }
 }
+
+///|
+test "preconditioners (Jacobi, SSOR, ILU0, IC0), cg_precond, gmres_precond, minres, lsmr" {
+  let n = 16
+  let coo = Coo::new(n, n)
+  for i = 0; i < n; i = i + 1 {
+    coo.push(i, i, 2.0 + 0.5 * i.to_double())
+    if i + 1 < n {
+      coo.push(i, i + 1, -0.8)
+      coo.push(i + 1, i, -0.8)
+    }
+  }
+  let spd = coo.to_csr()
+  let b = Array::makei(n, fn(i) { (i + 1).to_double() })
+
+  let (xj, ij) = cg_precond(spd, b[:], JacobiPrecond::build(spd), tol=1.0e-11)
+  assert_residual(spd, xj, b, 1.0e-9)
+  let (xs, _) = cg_precond(
+    spd,
+    b[:],
+    SsorPrecond::build(spd, omega=1.0),
+    tol=1.0e-11,
+  )
+  assert_residual(spd, xs, b, 1.0e-9)
+  let (xic, iic) = cg_precond(spd, b[:], Ic0::build(spd), tol=1.0e-11)
+  assert_residual(spd, xic, b, 1.0e-9)
+  assert_true(iic <= ij)
+
+  // Non-symmetric matrix for GMRES + ILU0
+  let ns_coo = Coo::new(n, n)
+  for i = 0; i < n; i = i + 1 {
+    ns_coo.push(i, i, 4.0)
+    if i + 1 < n {
+      ns_coo.push(i, i + 1, -1.5)
+      ns_coo.push(i + 1, i, -0.4)
+    }
+  }
+  let ns = ns_coo.to_csr()
+  let (xg, _) = gmres_precond(ns, b[:], Ilu0::build(ns), tol=1.0e-11)
+  assert_residual(ns, xg, b, 1.0e-9)
+
+  // Symmetric indefinite matrix for MINRES
+  let ind_coo = Coo::new(4, 4)
+  ind_coo.push(0, 0, 2.0)
+  ind_coo.push(1, 1, -3.0)
+  ind_coo.push(2, 2, 1.5)
+  ind_coo.push(3, 3, -2.0)
+  ind_coo.push(0, 1, 0.5)
+  ind_coo.push(1, 0, 0.5)
+  ind_coo.push(2, 3, 0.4)
+  ind_coo.push(3, 2, 0.4)
+  let ind = ind_coo.to_csr()
+  let ib = [1.0, -2.0, 3.0, -1.0]
+  let (xm, _) = minres(ind, ib[:], tol=1.0e-11)
+  assert_residual(ind, xm, ib, 1.0e-9)
+
+  // Overdetermined least-squares for LSMR: A^T (A x - b) == 0
+  let ls_coo = Coo::new(4, 2)
+  ls_coo.push(0, 0, 1.0)
+  ls_coo.push(0, 1, 1.0)
+  ls_coo.push(1, 0, 1.0)
+  ls_coo.push(1, 1, 2.0)
+  ls_coo.push(2, 0, 1.0)
+  ls_coo.push(2, 1, 3.0)
+  ls_coo.push(3, 0, 1.0)
+  ls_coo.push(3, 1, 4.0)
+  let ls = ls_coo.to_csr()
+  let lb = [2.0, 3.0, 5.0, 6.0]
+  let (xl, _) = lsmr(ls, lb[:], tol=1.0e-11)
+  let r_ls = spmv(ls, xl[:])
+  let diff = Array::makei(4, fn(i) { r_ls[i] - lb[i] })
+  let grad = spmv(transpose(ls), diff[:])
+  for g in grad {
+    assert_true(g.abs() < 1.0e-9)
+  }
+}

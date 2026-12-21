@@ -1,2 +1,5 @@
-// Numerical quadrature (trapz, simpson, romberg, Gauss-Legendre, adaptive)
+// Numerical quadrature (trapz, simpson, romberg, Gauss-Legendre, GK15, cubature, ODE)
 // and finite-difference differentiation/gradient.
+import {
+  "moonbitlang/core/math",
+}

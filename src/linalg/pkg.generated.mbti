@@ -10,6 +10,8 @@ pub fn cholesky(@moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.Refused
 
 pub fn det(@moonvec.NDArray) -> Double raise @moonvec.Refused
 
+pub fn eig(@moonvec.NDArray) -> (@moonvec.NDArray, @moonvec.NDArray) raise @moonvec.Refused
+
 pub fn eigh(@moonvec.NDArray) -> (@moonvec.NDArray, @moonvec.NDArray) raise @moonvec.Refused
 
 pub fn expm(@moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.Refused
@@ -30,9 +32,17 @@ pub fn pinv(@moonvec.NDArray, rcond? : Double) -> @moonvec.NDArray raise @moonve
 
 pub fn qr(@moonvec.NDArray) -> (@moonvec.NDArray, @moonvec.NDArray) raise @moonvec.Refused
 
+pub fn qz(@moonvec.NDArray, @moonvec.NDArray) -> (@moonvec.NDArray, @moonvec.NDArray, @moonvec.NDArray, @moonvec.NDArray) raise @moonvec.Refused
+
+pub fn schur(@moonvec.NDArray) -> (@moonvec.NDArray, @moonvec.NDArray) raise @moonvec.Refused
+
 pub fn solve(@moonvec.NDArray, @moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.Refused
 
 pub fn solve_batched(@moonvec.NDArray, @moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.Refused
+
+pub fn solve_lyapunov(@moonvec.NDArray, @moonvec.NDArray, discrete? : Bool) -> @moonvec.NDArray raise @moonvec.Refused
+
+pub fn solve_sylvester(@moonvec.NDArray, @moonvec.NDArray, @moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.Refused
 
 pub fn solve_triangular(@moonvec.NDArray, @moonvec.NDArray, lower? : Bool, trans? : Bool, unit_diagonal? : Bool) -> @moonvec.NDArray raise @moonvec.Refused
 

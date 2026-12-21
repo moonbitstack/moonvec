@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn akima(ArrayView[Double], ArrayView[Double], Double) -> Double
+
 pub fn bary(ArrayView[Double], ArrayView[Double], Double) -> Double
 
 pub fn bilinear(ArrayView[Double], ArrayView[Double], Array[Array[Double]], Double, Double) -> Double
@@ -43,6 +45,40 @@ pub fn Chebyshev::eval(Self, Double) -> Double
 pub fn Chebyshev::fit((Double) -> Double, Int32, a? : Double, b? : Double) -> Self raise @moonvec.Refused
 pub fn Chebyshev::from_coeffs(ArrayView[Double], a? : Double, b? : Double) -> Self raise @moonvec.Refused
 pub fn Chebyshev::nodes(Int32, a? : Double, b? : Double) -> Array[Double] raise @moonvec.Refused
+
+#derive(Eq)
+pub(all) enum GridMethod {
+  Linear
+  Nearest
+}
+
+pub struct RbfInterp {
+  points : Array[Array[Double]]
+  weights : Array[Double]
+  poly : Array[Double]
+  kernel : RbfKernel
+  epsilon : Double
+}
+pub fn RbfInterp::eval(Self, ArrayView[Double]) -> Double
+pub fn RbfInterp::fit(Array[Array[Double]], Array[Double], kernel? : RbfKernel, epsilon? : Double, smoothing? : Double) -> Self raise @moonvec.Refused
+
+#derive(Eq)
+pub(all) enum RbfKernel {
+  ThinPlateSpline
+  Multiquadric
+  Gaussian
+  Cubic
+  Linear
+}
+
+pub struct RegularGrid {
+  axes : Array[Array[Double]]
+  values : Array[Double]
+  strides : Array[Int32]
+  mode : GridMethod
+}
+pub fn RegularGrid::eval(Self, ArrayView[Double]) -> Double
+pub fn RegularGrid::new(Array[Array[Double]], Array[Double], mode? : GridMethod) -> Self raise @moonvec.Refused
 
 pub struct Spline {
   xs : Array[Double]

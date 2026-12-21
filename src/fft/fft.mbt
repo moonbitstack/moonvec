@@ -229,3 +229,73 @@ pub fn rfftfreq(n : Int32, d~ : Double = 1.0) -> Array[Double] {
   let val = 1.0 / (n.to_double() * d)
   Array::makei(n / 2 + 1, fn(i) { i.to_double() * val })
 }
+
+///|
+/// 2D real-input FFT returning `rows x (cols / 2 + 1)` non-negative horizontal frequencies.
+pub fn rfft2(grid : Array[Array[Double]]) -> Array[Array[@moonnum.Complex]] {
+  let r = grid.length()
+  if r == 0 {
+    return []
+  }
+  let c = grid[0].length()
+  let half = c / 2 + 1
+  let row_done = Array::makei(r, fn(i) { rfft(grid[i]) })
+  let out = Array::makei(r, fn(_) {
+    Array::make(half, @moonnum.Complex::new(0.0, 0.0))
+  })
+  for j = 0; j < half; j = j + 1 {
+    let col = Array::makei(r, fn(i) { row_done[i][j] })
+    let tcol = fft(col)
+    for i = 0; i < r; i = i + 1 {
+      out[i][j] = tcol[i]
+    }
+  }
+  out
+}
+
+///|
+/// Inverse of `rfft2` reconstructing a real `rows x cols` matrix.
+pub fn irfft2(
+  spec : Array[Array[@moonnum.Complex]],
+  cols~ : Int32 = 0,
+) -> Array[Array[Double]] {
+  let r = spec.length()
+  if r == 0 {
+    return []
+  }
+  let half = spec[0].length()
+  let c = if cols > 0 { cols } else { (half - 1) * 2 }
+  let col_done = Array::makei(r, fn(_) {
+    Array::make(half, @moonnum.Complex::new(0.0, 0.0))
+  })
+  for j = 0; j < half; j = j + 1 {
+    let col = Array::makei(r, fn(i) { spec[i][j] })
+    let tcol = ifft(col)
+    for i = 0; i < r; i = i + 1 {
+      col_done[i][j] = tcol[i]
+    }
+  }
+  Array::makei(r, fn(i) { irfft(col_done[i], n=c) })
+}
+
+///|
+/// Shifts the zero-frequency component to the center of the spectrum.
+pub fn fftshift(xs : Array[@moonnum.Complex]) -> Array[@moonnum.Complex] {
+  let n = xs.length()
+  if n <= 1 {
+    return xs.copy()
+  }
+  let split = (n + 1) / 2
+  Array::makei(n, fn(i) { xs[(i + split) % n] })
+}
+
+///|
+/// Inverse of `fftshift`.
+pub fn ifftshift(xs : Array[@moonnum.Complex]) -> Array[@moonnum.Complex] {
+  let n = xs.length()
+  if n <= 1 {
+    return xs.copy()
+  }
+  let split = n / 2
+  Array::makei(n, fn(i) { xs[(i + split) % n] })
+}

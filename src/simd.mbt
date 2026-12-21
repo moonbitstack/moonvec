@@ -67,6 +67,12 @@ fn exec_binary(
               ) {
               return
             }
+          Bf16 =>
+            if binary_vector_bf16(
+                op, ad, a, a_at, bd, b, b_at, od, out, out_at, len,
+              ) {
+              return
+            }
           _ => ()
         }
       _ => ()
@@ -119,6 +125,10 @@ fn exec_unary(
             }
           F32 =>
             if unary_vector_f32(op, ad, a, a_at, od, out, out_at, len) {
+              return
+            }
+          Bf16 =>
+            if unary_vector_bf16(op, ad, a, a_at, od, out, out_at, len) {
               return
             }
           _ => ()
@@ -455,4 +465,138 @@ fn reduce_sum_f64(
     i = i + 1
   }
   total
+}
+
+///|
+fn bf16_bytes_to_f32_le(
+  src : FixedArray[Byte],
+  idx : Int32,
+  dst : FixedArray[Byte],
+  lane : Int32,
+) -> Unit {
+  let soff = idx * 2
+  let doff = lane * 4
+  dst[doff] = b'\x00'
+  dst[doff + 1] = b'\x00'
+  dst[doff + 2] = src[soff]
+  dst[doff + 3] = src[soff + 1]
+}
+
+///|
+fn store_f32_le_to_bf16_bytes(
+  src : FixedArray[Byte],
+  lane : Int32,
+  dst : FixedArray[Byte],
+  idx : Int32,
+) -> Unit {
+  let soff = lane * 4
+  let u = src[soff].to_uint() |
+    (src[soff + 1].to_uint() << 8) |
+    (src[soff + 2].to_uint() << 16) |
+    (src[soff + 3].to_uint() << 24)
+  // Round-to-nearest-even from IEEE 754 F32 to Bf16.
+  let round_bias = 0x7FFFU + ((u >> 16) & 1U)
+  let exp = (u >> 23) & 0xFFU
+  let bits = if exp == 0xFFU && (u & 0x7FFFFFU) != 0U {
+    (u >> 16) | 0x0040U
+  } else {
+    (u + round_bias) >> 16
+  }
+  let doff = idx * 2
+  dst[doff] = (bits & 0xFFU).to_byte()
+  dst[doff + 1] = ((bits >> 8) & 0xFFU).to_byte()
+}
+
+///|
+fn binary_vector_bf16(
+  op : BinaryOp,
+  ad : FixedArray[Byte],
+  a : Buffer,
+  a_at : Int32,
+  bd : FixedArray[Byte],
+  b : Buffer,
+  b_at : Int32,
+  od : FixedArray[Byte],
+  out : Buffer,
+  out_at : Int32,
+  len : Int32,
+) -> Bool raise Refused {
+  let vector_len = len - len % lanes_f32
+  if vector_len == 0 {
+    return false
+  }
+  let combine : (V128, V128) -> V128 = match op {
+    Add => @simd.f32x4_add
+    Subtract => @simd.f32x4_sub
+    Multiply => @simd.f32x4_mul
+    Divide => @simd.f32x4_div
+    _ => return false
+  }
+  let sa = FixedArray::make(16, b'\x00')
+  let sb = FixedArray::make(16, b'\x00')
+  let so = FixedArray::make(16, b'\x00')
+  let mut i = 0
+  while i < vector_len {
+    for lane in 0..<lanes_f32 {
+      bf16_bytes_to_f32_le(ad, a_at + i + lane, sa, lane)
+      bf16_bytes_to_f32_le(bd, b_at + i + lane, sb, lane)
+    }
+    let vx = @simd.v128_load(sa, 0)
+    let vy = @simd.v128_load(sb, 0)
+    @simd.v128_store(so, 0, combine(vx, vy))
+    for lane in 0..<lanes_f32 {
+      store_f32_le_to_bf16_bytes(so, lane, od, out_at + i + lane)
+    }
+    i = i + lanes_f32
+  }
+  while i < len {
+    out.write(
+      out_at + i,
+      apply_binary(op, Bf16, a.read(a_at + i), b.read(b_at + i)),
+    )
+    i = i + 1
+  }
+  true
+}
+
+///|
+fn unary_vector_bf16(
+  op : UnaryOp,
+  ad : FixedArray[Byte],
+  a : Buffer,
+  a_at : Int32,
+  od : FixedArray[Byte],
+  out : Buffer,
+  out_at : Int32,
+  len : Int32,
+) -> Bool raise Refused {
+  let vector_len = len - len % lanes_f32
+  if vector_len == 0 {
+    return false
+  }
+  let apply : (V128) -> V128 = match op {
+    Negate => @simd.f32x4_neg
+    Absolute => @simd.f32x4_abs
+    Sqrt => @simd.f32x4_sqrt
+    _ => return false
+  }
+  let sa = FixedArray::make(16, b'\x00')
+  let so = FixedArray::make(16, b'\x00')
+  let mut i = 0
+  while i < vector_len {
+    for lane in 0..<lanes_f32 {
+      bf16_bytes_to_f32_le(ad, a_at + i + lane, sa, lane)
+    }
+    let vx = @simd.v128_load(sa, 0)
+    @simd.v128_store(so, 0, apply(vx))
+    for lane in 0..<lanes_f32 {
+      store_f32_le_to_bf16_bytes(so, lane, od, out_at + i + lane)
+    }
+    i = i + lanes_f32
+  }
+  while i < len {
+    out.write(out_at + i, apply_unary(op, Bf16, a.read(a_at + i)))
+    i = i + 1
+  }
+  true
 }

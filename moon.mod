@@ -1,6 +1,6 @@
 name = "moonbitstack/moonvec"
 
-version = "0.2.4"
+version = "0.2.5"
 
 readme = "README.md"
 
@@ -55,6 +55,16 @@ keywords = [
   "sparse",
   "bspline",
   "chebyshev",
+  "dct",
+  "dst",
+  "schur",
+  "lyapunov",
+  "sylvester",
+  "ilu",
+  "minres",
+  "ode",
+  "hnsw",
+  "rbf",
 ]
 
 description = "N-dimensional arrays with dtypes, broadcasting, universal functions and linear algebra."
