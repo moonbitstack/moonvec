@@ -1,6 +1,6 @@
 name = "moonbitstack/moonvec"
 
-version = "0.2.5"
+version = "0.2.6"
 
 readme = "README.md"
 
@@ -72,7 +72,7 @@ description = "N-dimensional arrays with dtypes, broadcasting, universal functio
 source = "src"
 
 import {
-  "moonbitstack/moonmath@0.4.2",
-  "moonbitstack/moonnum@0.4.3",
-  "moonbitstack/moonvar@0.3.5",
+  "moonbitstack/moonmath@0.5.0",
+  "moonbitstack/moonnum@0.5.0",
+  "moonbitstack/moonvar@0.4.0",
 }
