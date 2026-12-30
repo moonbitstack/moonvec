@@ -2,13 +2,33 @@
 package "moonbitstack/moonvec/laws"
 
 // Values
+pub fn arrow_align_64_bound(Int32) -> Int32
+
+pub fn arrow_validity_bytes_bound(Int32) -> Int32
+
+pub fn broadcast_dim_commutes(Int32, Int32) -> Bool
+
+pub fn broadcast_dim_idempotent(Int32) -> Bool
+
 pub fn broadcast_dim_valid(Int32, Int32) -> Int32
 
 pub fn byte_span_in_bounds(Int32, Int32, Int32) -> Bool
 
+pub fn hnsw_level_clamped(Int32, Int32) -> Int32
+
+pub fn mx_block_count_bound(Int32) -> Int32
+
+pub fn mx_block_slot_in_bounds(Int32, Int32, Int32) -> Bool
+
 pub fn normalize_axis_in_bounds(Int32, Int32) -> Int32
 
+pub fn pq_code_offset_in_bounds(Int32, Int32, Int32, Int32) -> Int32
+
 pub fn ragged_row_len(Int32, Int32) -> Int32
+
+pub fn reshape_element_count_ok(Int32, Int32, Int32) -> Bool
+
+pub fn slice_offset_in_bounds(Int32, Int32, Int32, Int32) -> Bool
 
 // Errors
 

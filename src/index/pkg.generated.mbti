@@ -1,6 +1,12 @@
 // Generated file, DON'T EDIT IT
 package "moonbitstack/moonvec/index"
 
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonrand/chacha",
+}
+
 // Values
 
 // Errors
@@ -9,57 +15,148 @@ package "moonbitstack/moonvec/index"
 pub struct Flat {
   metric : Metric
   vecs : Array[Array[Double]]
+  deleted : Array[Bool]
 }
 pub fn Flat::add(Self, Array[Double]) -> Int32
+pub fn Flat::encode(Self) -> Bytes
+pub fn Flat::len(Self) -> Int32
 pub fn Flat::new(metric? : Metric) -> Self
+pub fn Flat::remove(Self, Int32) -> Bool
 pub fn Flat::search(Self, ArrayView[Double], Int32) -> Array[(Int32, Double)]
+pub fn Flat::search_filtered(Self, ArrayView[Double], Int32, (Int32) -> Bool) -> Array[(Int32, Double)]
+pub impl VectorIndex for Flat
 
 pub struct Hnsw {
   metric : Metric
   m : Int32
+  ef_construction : Int32
   ef_search : Int32
+  mut max_level : Int32
+  mut entry : Int32
   vecs : Array[Array[Double]]
-  links : Array[Array[Int32]]
+  layers : Array[Array[Array[Int32]]]
   deleted : Array[Bool]
+  rng : @chacha.ChaCha12
 }
 pub fn Hnsw::add(Self, Array[Double]) -> Int32
 pub fn Hnsw::decode(Bytes) -> Self?
 pub fn Hnsw::encode(Self) -> Bytes
-pub fn Hnsw::new(metric? : Metric, m? : Int32, ef_search? : Int32) -> Self
+pub fn Hnsw::len(Self) -> Int32
+pub fn Hnsw::new(metric? : Metric, m? : Int32, ef_construction? : Int32, ef_search? : Int32, seed? : BytesView) -> Self
 pub fn Hnsw::remove(Self, Int32) -> Bool
 pub fn Hnsw::search(Self, ArrayView[Double], Int32) -> Array[(Int32, Double)]
 pub fn Hnsw::search_filtered(Self, ArrayView[Double], Int32, (Int32) -> Bool) -> Array[(Int32, Double)]
+pub impl VectorIndex for Hnsw
+
+#derive(Eq, @debug.Debug)
+pub(all) struct IndexConfig {
+  metric : Metric
+  m : Int32
+  ef_construction : Int32
+  ef_search : Int32
+  nlist : Int32
+  m_sub : Int32
+  nprobe : Int32
+  alpha : Double
+  rerank_k : Int32
+}
+pub fn IndexConfig::preset() -> Self
+#callsite(autofill(loc))
+pub fn IndexConfig::resolve(config? : Self, metric? : Metric, m? : Int32, ef_construction? : Int32, ef_search? : Int32, nlist? : Int32, m_sub? : Int32, nprobe? : Int32, alpha? : Double, rerank_k? : Int32, wins? : @moonknob.Wins, loc~ : SourceLoc) -> Self
 
 pub struct IvfPq {
   metric : Metric
   nlist : Int32
-  vecs : Array[Array[Double]]
+  m_sub : Int32
+  ks : Int32
+  dim : Int32
+  mut n_total : Int32
   centroids : Array[Array[Double]]
-  lists : Array[Array[Int32]]
+  codebooks : Array[Array[Array[Double]]]
+  lists : Array[Array[(Int32, Bytes)]]
+  deleted : Array[Bool]
 }
-pub fn IvfPq::build(Array[Array[Double]], nlist? : Int32, metric? : Metric) -> Self
+pub fn IvfPq::add(Self, Array[Double]) -> Int32
+pub fn IvfPq::build(Array[Array[Double]], nlist? : Int32, m_sub? : Int32, ks? : Int32, metric? : Metric) -> Self
 pub fn IvfPq::decode(Bytes) -> Self?
 pub fn IvfPq::encode(Self) -> Bytes
+pub fn IvfPq::len(Self) -> Int32
+pub fn IvfPq::remove(Self, Int32) -> Bool
 pub fn IvfPq::search(Self, ArrayView[Double], Int32, nprobe? : Int32) -> Array[(Int32, Double)]
 pub fn IvfPq::search_filtered(Self, ArrayView[Double], Int32, (Int32) -> Bool, nprobe? : Int32) -> Array[(Int32, Double)]
+pub impl VectorIndex for IvfPq
 
 type KdNode
 
 pub struct KdTree {
   metric : Metric
   vecs : Array[Array[Double]]
+  deleted : Array[Bool]
   root : KdNode?
 }
 pub fn KdTree::build(Array[Array[Double]], metric? : Metric) -> Self
 pub fn KdTree::search(Self, ArrayView[Double], Int32) -> Array[(Int32, Double)]
+pub fn KdTree::search_filtered(Self, ArrayView[Double], Int32, (Int32) -> Bool) -> Array[(Int32, Double)]
 
-#derive(Eq)
+#derive(Eq, @debug.Debug)
 pub(all) enum Metric {
   L2
   Cos
   Dot
 }
 
+pub struct RaBitQIndex {
+  metric : Metric
+  dim : Int32
+  rerank_k : Int32
+  centroid : Array[Double]
+  rot : Array[Double]
+  codes : Array[Array[UInt64]]
+  norms : Array[Double]
+  factors : Array[Double]
+  vecs : Array[Array[Double]]
+  deleted : Array[Bool]
+}
+pub fn RaBitQIndex::add(Self, Array[Double]) -> Int32
+pub fn RaBitQIndex::build(Array[Array[Double]], metric? : Metric, rerank_k? : Int32, seed? : BytesView) -> Self
+pub fn RaBitQIndex::encode(Self) -> Bytes
+pub fn RaBitQIndex::estimate_dist_sq(Self, Double, Array[UInt64], Int32) -> Double
+pub fn RaBitQIndex::len(Self) -> Int32
+pub fn RaBitQIndex::new(dim~ : Int32, metric? : Metric, rerank_k? : Int32, seed? : BytesView) -> Self
+pub fn RaBitQIndex::remove(Self, Int32) -> Bool
+pub fn RaBitQIndex::search(Self, ArrayView[Double], Int32) -> Array[(Int32, Double)]
+pub fn RaBitQIndex::search_filtered(Self, ArrayView[Double], Int32, (Int32) -> Bool) -> Array[(Int32, Double)]
+pub impl VectorIndex for RaBitQIndex
+
+pub struct Vamana {
+  metric : Metric
+  r : Int32
+  l_build : Int32
+  l_search : Int32
+  alpha : Double
+  mut medoid : Int32
+  vecs : Array[Array[Double]]
+  links : Array[Array[Int32]]
+  deleted : Array[Bool]
+}
+pub fn Vamana::add(Self, Array[Double]) -> Int32
+pub fn Vamana::build(Array[Array[Double]], metric? : Metric, r? : Int32, l_build? : Int32, l_search? : Int32, alpha? : Double, seed? : BytesView) -> Self
+pub fn Vamana::encode(Self) -> Bytes
+pub fn Vamana::len(Self) -> Int32
+pub fn Vamana::new(metric? : Metric, r? : Int32, l_build? : Int32, l_search? : Int32, alpha? : Double) -> Self
+pub fn Vamana::remove(Self, Int32) -> Bool
+pub fn Vamana::search(Self, ArrayView[Double], Int32) -> Array[(Int32, Double)]
+pub fn Vamana::search_filtered(Self, ArrayView[Double], Int32, (Int32) -> Bool) -> Array[(Int32, Double)]
+pub impl VectorIndex for Vamana
+
 // Type aliases
 
 // Traits
+pub(open) trait VectorIndex {
+  fn add(Self, Array[Double]) -> Int32
+  fn remove(Self, Int32) -> Bool
+  fn search(Self, ArrayView[Double], Int32) -> Array[(Int32, Double)]
+  fn search_filtered(Self, ArrayView[Double], Int32, (Int32) -> Bool) -> Array[(Int32, Double)]
+  fn len(Self) -> Int32
+  fn encode(Self) -> Bytes
+}

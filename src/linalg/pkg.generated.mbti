@@ -8,6 +8,8 @@ import {
 // Values
 pub fn cholesky(@moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.Refused
 
+pub fn cond(@moonvec.NDArray) -> Double raise @moonvec.Refused
+
 pub fn det(@moonvec.NDArray) -> Double raise @moonvec.Refused
 
 pub fn eig(@moonvec.NDArray) -> (@moonvec.NDArray, @moonvec.NDArray) raise @moonvec.Refused
@@ -15,6 +17,10 @@ pub fn eig(@moonvec.NDArray) -> (@moonvec.NDArray, @moonvec.NDArray) raise @moon
 pub fn eigh(@moonvec.NDArray) -> (@moonvec.NDArray, @moonvec.NDArray) raise @moonvec.Refused
 
 pub fn expm(@moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.Refused
+
+pub fn hutchpp_trace((ArrayView[Double]) -> Array[Double], n~ : Int32, n_probes? : Int32, seed? : BytesView) -> Double raise @moonvec.Refused
+
+pub fn interpolative_decomp(@moonvec.NDArray, k~ : Int32) -> (Array[Int32], @moonvec.NDArray) raise @moonvec.Refused
 
 pub fn inv(@moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.Refused
 
@@ -30,15 +36,29 @@ pub fn norm(@moonvec.NDArray, order? : Norm, axis? : Int32) -> @moonvec.NDArray 
 
 pub fn pinv(@moonvec.NDArray, rcond? : Double) -> @moonvec.NDArray raise @moonvec.Refused
 
+pub fn polar(@moonvec.NDArray) -> (@moonvec.NDArray, @moonvec.NDArray) raise @moonvec.Refused
+
 pub fn qr(@moonvec.NDArray) -> (@moonvec.NDArray, @moonvec.NDArray) raise @moonvec.Refused
+
+pub fn qr_pivoted(@moonvec.NDArray) -> (@moonvec.NDArray, @moonvec.NDArray, Array[Int32]) raise @moonvec.Refused
 
 pub fn qz(@moonvec.NDArray, @moonvec.NDArray) -> (@moonvec.NDArray, @moonvec.NDArray, @moonvec.NDArray, @moonvec.NDArray) raise @moonvec.Refused
 
+pub fn rpca(@moonvec.NDArray, n_components~ : Int32, n_iter? : Int32, seed? : BytesView) -> (@moonvec.NDArray, @moonvec.NDArray, @moonvec.NDArray) raise @moonvec.Refused
+
+pub fn rsvd(@moonvec.NDArray, k~ : Int32, oversample? : Int32, n_iter? : Int32, seed? : BytesView) -> (@moonvec.NDArray, @moonvec.NDArray, @moonvec.NDArray) raise @moonvec.Refused
+
 pub fn schur(@moonvec.NDArray) -> (@moonvec.NDArray, @moonvec.NDArray) raise @moonvec.Refused
+
+pub fn slogdet(@moonvec.NDArray) -> (Double, Double) raise @moonvec.Refused
 
 pub fn solve(@moonvec.NDArray, @moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.Refused
 
 pub fn solve_batched(@moonvec.NDArray, @moonvec.NDArray) -> @moonvec.NDArray raise @moonvec.Refused
+
+pub fn solve_care(@moonvec.NDArray, @moonvec.NDArray, @moonvec.NDArray, @moonvec.NDArray, max_iter? : Int32, tol? : Double) -> @moonvec.NDArray raise @moonvec.Refused
+
+pub fn solve_dare(@moonvec.NDArray, @moonvec.NDArray, @moonvec.NDArray, @moonvec.NDArray, max_iter? : Int32, tol? : Double) -> @moonvec.NDArray raise @moonvec.Refused
 
 pub fn solve_lyapunov(@moonvec.NDArray, @moonvec.NDArray, discrete? : Bool) -> @moonvec.NDArray raise @moonvec.Refused
 

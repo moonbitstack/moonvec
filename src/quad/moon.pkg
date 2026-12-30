@@ -1,5 +1,6 @@
 // Numerical quadrature (trapz, simpson, romberg, Gauss-Legendre, GK15, cubature, ODE)
 // and finite-difference differentiation/gradient.
 import {
+  "moonbitstack/moonrand",
   "moonbitlang/core/math",
 }

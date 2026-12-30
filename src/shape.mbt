@@ -4,24 +4,16 @@
 ///|
 /// One axis selector in a slice, read left to right, one per axis.
 pub(all) enum Index {
-  ///
   /// The whole axis.
   All
-  ///
-  /// A single position, which removes the axis from the result. A negative value counts from the
-  /// end.
+  /// A single position, which removes the axis from the result. A negative value counts from the end.
   At(Int32)
-  ///
-  /// A run of positions: start, stop (exclusive) and step, with negative indices counting from the
-  /// end and a negative step walking backwards. Out-of-range bounds are clamped rather than refused.
+  /// A run of positions: start, stop (exclusive) and step.
   Span(Int32, Int32, Int32)
-  ///
   /// A new axis of length 1.
   NewAxis
-  ///
   /// Integer array indexing along this axis; the result is a copy.
   Take(Array[Int32])
-  ///
   /// A boolean mask along this axis; the result is a copy.
   Mask(Array[Bool])
 }
@@ -41,11 +33,13 @@ pub fn span(start : Int32, stop : Int32, step? : Int32) -> Index {
 
 ///|
 /// A view of `array` selected axis by axis; axes past the end of `indices` are taken whole.
-///
-/// Slicing a contiguous array stays a view: nothing is copied, so a write through the slice is a
-/// write into the original. `At` removes an axis and `NewAxis` adds one. `Take` and `Mask` cannot be
-/// expressed by strides, so they copy.
-pub fn slice(array : NDArray, indices : Array[Index]) -> NDArray raise Refused {
+#callsite(autofill(loc))
+pub fn slice(
+  array : NDArray,
+  indices : Array[Index],
+  loc~ : SourceLoc,
+) -> NDArray raise Refused {
+  ignore(loc)
   let mut consumed = 0
   for index in indices {
     if index is NewAxis {
@@ -174,9 +168,6 @@ fn span_bounds(
 
 ///|
 /// A view with the same elements in a new shape; `-1` in one position asks for the size that fits.
-///
-/// A contiguous array reshapes as a view. A strided one is copied first, because there is no stride
-/// pattern that would make the new shape a view of the old.
 #callsite(autofill(loc))
 pub fn reshape(
   array : NDArray,
@@ -195,7 +186,6 @@ pub fn reshape(
 }
 
 ///|
-/// Replaces one `-1` with the size that makes the product match.
 fn fill_inferred(
   shape : Array[Int32],
   size : Int32,
@@ -391,7 +381,6 @@ pub fn expand_dims(array : NDArray, axis~ : Int32) -> NDArray raise Refused {
 }
 
 ///|
-/// The position of `axis`, negative counting from the end.
 fn axis_position(array : NDArray, axis : Int32) -> Int32 raise Refused {
   let ndim = array.ndim()
   let position = if axis < 0 { axis + ndim } else { axis }
@@ -399,90 +388,4 @@ fn axis_position(array : NDArray, axis : Int32) -> Int32 raise Refused {
     raise AxisOutOfRange(axis~, ndim~)
   }
   position
-}
-
-///|
-/// Picks positions along one axis by an integer array, keeping the number of axes; the result is a
-/// copy.
-pub fn take(
-  array : NDArray,
-  picks : Array[Int32],
-  axis? : Int32,
-) -> NDArray raise Refused {
-  match axis {
-    None => {
-      let flat = ravel(array)
-      take(flat, picks, axis=0)
-    }
-    Some(axis) => {
-      let position = axis_position(array, axis)
-      let length = array.shape()[position]
-      let resolved = picks.map(fn(pick) raise Refused {
-        normalize_index(pick, length)
-      })
-      let shape = array.shape()
-      shape[position] = picks.length()
-      gather(array, shape, position, resolved)
-    }
-  }
-}
-
-///|
-/// Keeps the positions where the mask is true along one axis; the mask must have the axis's length.
-pub fn mask(
-  array : NDArray,
-  keep : Array[Bool],
-  axis? : Int32,
-) -> NDArray raise Refused {
-  let position = match axis {
-    Some(axis) => axis_position(array, axis)
-    None => 0
-  }
-  if keep.length() != array.shape()[position] {
-    raise ShapeMismatch(want=array.shape(), got=[keep.length()])
-  }
-  let picks : Array[Int32] = []
-  for i in 0..<keep.length() {
-    if keep[i] {
-      picks.push(i)
-    }
-  }
-  take(array, picks, axis=position)
-}
-
-///|
-/// Copies the elements at `picks` along `position` into a new contiguous array of `shape`.
-fn gather(
-  array : NDArray,
-  shape : Array[Int32],
-  position : Int32,
-  picks : Array[Int32],
-) -> NDArray raise Refused {
-  let out = alloc(shape, array.dtype())
-  let ndim = shape.length()
-  let strides = array.strides()
-  let index = Array::make(ndim, 0)
-  let count = element_count(shape)
-  for i in 0..<count {
-    let mut offset = array.offset()
-    for axis in 0..<ndim {
-      let coordinate = if axis == position {
-        picks[index[axis]]
-      } else {
-        index[axis]
-      }
-      offset = offset + coordinate * strides[axis]
-    }
-    out.buffer.write(i, array.buffer.read(offset))
-    let mut axis = ndim - 1
-    while axis >= 0 {
-      index[axis] = index[axis] + 1
-      if index[axis] < shape[axis] {
-        break
-      }
-      index[axis] = 0
-      axis = axis - 1
-    }
-  }
-  out
 }

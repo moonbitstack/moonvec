@@ -4,9 +4,9 @@
 ///|
 /// The element type of an array.
 ///
-/// The set a numerical array needs: one boolean type, the signed and unsigned integers, the 8-bit,
-/// 16-bit, single and double precision floats, and the two complex widths. There is no platform
-/// integer type, because an array's dtype has to mean the same thing on every target.
+/// Covers boolean, signed/unsigned integers, standard IEEE 754 floats, low-precision AI floats
+/// (`F16`, `Bf16`, `F8E4M3`, `F8E5M2`, `F8E4M3Fnuz`, `Fp6E3M2`, `Fp6E2M3`, `Fp4E2M1`, `Ue8m0`),
+/// and complex widths (22 variants total).
 pub(all) enum DType {
   Bool
   I8
@@ -21,6 +21,11 @@ pub(all) enum DType {
   Bf16
   F8E4M3
   F8E5M2
+  F8E4M3Fnuz
+  Fp6E3M2
+  Fp6E2M3
+  Fp4E2M1
+  Ue8m0
   F32
   F64
   C64
@@ -28,14 +33,36 @@ pub(all) enum DType {
 }
 
 ///|
-/// The number of bytes one element takes in a buffer.
+/// The number of bytes one element occupies in an unpacked byte buffer.
+///
+/// Sub-byte microscaling types (`Fp4E2M1`, `Fp6E3M2`, `Fp6E2M3`) take 1 byte per element in
+/// unpacked `Buffer` storage; use `MxArray` for packed 32-element OCP MX blocks.
 pub fn DType::item_size(self : DType) -> Int32 {
   match self {
-    Bool | I8 | U8 | F8E4M3 | F8E5M2 => 1
+    Bool
+    | I8
+    | U8
+    | F8E4M3
+    | F8E5M2
+    | F8E4M3Fnuz
+    | Fp6E3M2
+    | Fp6E2M3
+    | Fp4E2M1
+    | Ue8m0 => 1
     I16 | U16 | F16 | Bf16 => 2
     I32 | U32 | F32 => 4
     I64 | U64 | F64 | C64 => 8
     C128 => 16
+  }
+}
+
+///|
+/// The bit width of one element in packed storage (4 for `Fp4E2M1`, 6 for `Fp6*`).
+pub fn DType::bit_width(self : DType) -> Int32 {
+  match self {
+    Fp4E2M1 => 4
+    Fp6E3M2 | Fp6E2M3 => 6
+    _ => self.item_size() * 8
   }
 }
 
@@ -56,6 +83,11 @@ pub fn DType::name(self : DType) -> String {
     Bf16 => "bfloat16"
     F8E4M3 => "float8_e4m3"
     F8E5M2 => "float8_e5m2"
+    F8E4M3Fnuz => "float8_e4m3fnuz"
+    Fp6E3M2 => "float6_e3m2"
+    Fp6E2M3 => "float6_e2m3"
+    Fp4E2M1 => "float4_e2m1"
+    Ue8m0 => "ue8m0"
     F32 => "float32"
     F64 => "float64"
     C64 => "complex64"
@@ -80,6 +112,11 @@ pub fn DType::parse(text : StringView) -> DType? {
     "bfloat16" => Some(Bf16)
     "float8_e4m3" => Some(F8E4M3)
     "float8_e5m2" => Some(F8E5M2)
+    "float8_e4m3fnuz" => Some(F8E4M3Fnuz)
+    "float6_e3m2" => Some(Fp6E3M2)
+    "float6_e2m3" => Some(Fp6E2M3)
+    "float4_e2m1" => Some(Fp4E2M1)
+    "ue8m0" => Some(Ue8m0)
     "float32" => Some(F32)
     "float64" => Some(F64)
     "complex64" => Some(C64)
@@ -99,7 +136,6 @@ pub impl @debug.Debug for DType with fn to_repr(self) {
 }
 
 ///|
-/// The spelling of the enum constructor, for debug output and error messages.
 fn DType::constructor_name(self : DType) -> String {
   @debug.Repr::literal(
     match self {
@@ -116,6 +152,11 @@ fn DType::constructor_name(self : DType) -> String {
       Bf16 => "Bf16"
       F8E4M3 => "F8E4M3"
       F8E5M2 => "F8E5M2"
+      F8E4M3Fnuz => "F8E4M3Fnuz"
+      Fp6E3M2 => "Fp6E3M2"
+      Fp6E2M3 => "Fp6E2M3"
+      Fp4E2M1 => "Fp4E2M1"
+      Ue8m0 => "Ue8m0"
       F32 => "F32"
       F64 => "F64"
       C64 => "C64"
@@ -150,363 +191,12 @@ fn DType::index(self : DType) -> Int32 {
     Bf16 => 14
     F8E4M3 => 15
     F8E5M2 => 16
+    F8E4M3Fnuz => 17
+    Fp6E3M2 => 18
+    Fp6E2M3 => 19
+    Fp4E2M1 => 20
+    Ue8m0 => 21
   }
-}
-
-///|
-/// The dtype the table puts at `(row, column)`; `rows[i]` is the row of dtype number `i`.
-///
-/// The leading 14x14 block matches NumPy 2.x; indices 14..16 extend symmetrically for `Bf16`,
-/// `F8E4M3`, and `F8E5M2`.
-let promotion_table : Array[Array[DType]] = [
-  [
-    Bool,
-    I8,
-    I16,
-    I32,
-    I64,
-    U8,
-    U16,
-    U32,
-    U64,
-    F16,
-    F32,
-    F64,
-    C64,
-    C128,
-    Bf16,
-    F8E4M3,
-    F8E5M2,
-  ],
-  [
-    I8,
-    I8,
-    I16,
-    I32,
-    I64,
-    I16,
-    I32,
-    I64,
-    F64,
-    F16,
-    F32,
-    F64,
-    C64,
-    C128,
-    Bf16,
-    F16,
-    F16,
-  ],
-  [
-    I16,
-    I16,
-    I16,
-    I32,
-    I64,
-    I16,
-    I32,
-    I64,
-    F64,
-    F32,
-    F32,
-    F64,
-    C64,
-    C128,
-    F32,
-    F32,
-    F32,
-  ],
-  [
-    I32,
-    I32,
-    I32,
-    I32,
-    I64,
-    I32,
-    I32,
-    I64,
-    F64,
-    F64,
-    F64,
-    F64,
-    C128,
-    C128,
-    F64,
-    F64,
-    F64,
-  ],
-  [
-    I64,
-    I64,
-    I64,
-    I64,
-    I64,
-    I64,
-    I64,
-    I64,
-    F64,
-    F64,
-    F64,
-    F64,
-    C128,
-    C128,
-    F64,
-    F64,
-    F64,
-  ],
-  [
-    U8,
-    I16,
-    I16,
-    I32,
-    I64,
-    U8,
-    U16,
-    U32,
-    U64,
-    F16,
-    F32,
-    F64,
-    C64,
-    C128,
-    Bf16,
-    F16,
-    F16,
-  ],
-  [
-    U16,
-    I32,
-    I32,
-    I32,
-    I64,
-    U16,
-    U16,
-    U32,
-    U64,
-    F32,
-    F32,
-    F64,
-    C64,
-    C128,
-    F32,
-    F32,
-    F32,
-  ],
-  [
-    U32,
-    I64,
-    I64,
-    I64,
-    I64,
-    U32,
-    U32,
-    U32,
-    U64,
-    F64,
-    F64,
-    F64,
-    C128,
-    C128,
-    F64,
-    F64,
-    F64,
-  ],
-  [
-    U64,
-    F64,
-    F64,
-    F64,
-    F64,
-    U64,
-    U64,
-    U64,
-    U64,
-    F64,
-    F64,
-    F64,
-    C128,
-    C128,
-    F64,
-    F64,
-    F64,
-  ],
-  [
-    F16,
-    F16,
-    F32,
-    F64,
-    F64,
-    F16,
-    F32,
-    F64,
-    F64,
-    F16,
-    F32,
-    F64,
-    C64,
-    C128,
-    F32,
-    F16,
-    F16,
-  ],
-  [
-    F32,
-    F32,
-    F32,
-    F64,
-    F64,
-    F32,
-    F32,
-    F64,
-    F64,
-    F32,
-    F32,
-    F64,
-    C64,
-    C128,
-    F32,
-    F32,
-    F32,
-  ],
-  [
-    F64,
-    F64,
-    F64,
-    F64,
-    F64,
-    F64,
-    F64,
-    F64,
-    F64,
-    F64,
-    F64,
-    F64,
-    C128,
-    C128,
-    F64,
-    F64,
-    F64,
-  ],
-  [
-    C64,
-    C64,
-    C64,
-    C128,
-    C128,
-    C64,
-    C64,
-    C128,
-    C128,
-    C64,
-    C64,
-    C128,
-    C64,
-    C128,
-    C64,
-    C64,
-    C64,
-  ],
-  [
-    C128,
-    C128,
-    C128,
-    C128,
-    C128,
-    C128,
-    C128,
-    C128,
-    C128,
-    C128,
-    C128,
-    C128,
-    C128,
-    C128,
-    C128,
-    C128,
-    C128,
-  ],
-  [
-    Bf16,
-    Bf16,
-    F32,
-    F64,
-    F64,
-    Bf16,
-    F32,
-    F64,
-    F64,
-    F32,
-    F32,
-    F64,
-    C64,
-    C128,
-    Bf16,
-    Bf16,
-    Bf16,
-  ],
-  [
-    F8E4M3,
-    F16,
-    F32,
-    F64,
-    F64,
-    F16,
-    F32,
-    F64,
-    F64,
-    F16,
-    F32,
-    F64,
-    C64,
-    C128,
-    Bf16,
-    F8E4M3,
-    F16,
-  ],
-  [
-    F8E5M2,
-    F16,
-    F32,
-    F64,
-    F64,
-    F16,
-    F32,
-    F64,
-    F64,
-    F16,
-    F32,
-    F64,
-    C64,
-    C128,
-    Bf16,
-    F16,
-    F8E5M2,
-  ],
-]
-
-///|
-/// The dtype two arrays of these dtypes produce when an arithmetic operation meets them.
-///
-/// This is not a widening hierarchy: `uint64` with `int8` gives `float64`, because no integer type
-/// holds both ranges. The table is symmetric, so the order of the arguments does not matter.
-pub fn promote(left : DType, right : DType) -> DType {
-  promotion_table[left.index()][right.index()]
-}
-
-///|
-/// The dtype every one of `dtypes` promotes to; `F64` for an empty list, the neutral element.
-pub fn promote_all(dtypes : ArrayView[DType]) -> DType {
-  let mut result = F64
-  let mut first = true
-  for dtype in dtypes {
-    if first {
-      result = dtype
-      first = false
-    } else {
-      result = promote(result, dtype)
-    }
-  }
-  result
 }
 
 ///|
@@ -534,10 +224,29 @@ pub fn DType::is_signed(self : DType) -> Bool {
 }
 
 ///|
-/// True for `F8E4M3`, `F8E5M2`, `F16`, `Bf16`, `F32` and `F64`; the complex dtypes are not floats.
+/// True for real floating-point dtypes (including low-precision AI and MX microscaling floats).
 pub fn DType::is_float(self : DType) -> Bool {
   match self {
-    F8E4M3 | F8E5M2 | F16 | Bf16 | F32 | F64 => true
+    F8E4M3
+    | F8E5M2
+    | F8E4M3Fnuz
+    | Fp6E3M2
+    | Fp6E2M3
+    | Fp4E2M1
+    | Ue8m0
+    | F16
+    | Bf16
+    | F32
+    | F64 => true
+    _ => false
+  }
+}
+
+///|
+/// True for OCP microscaling / sub-byte element types.
+pub fn DType::is_microscaling(self : DType) -> Bool {
+  match self {
+    F8E4M3Fnuz | Fp6E3M2 | Fp6E2M3 | Fp4E2M1 | Ue8m0 => true
     _ => false
   }
 }
@@ -552,45 +261,46 @@ pub fn DType::is_complex(self : DType) -> Bool {
 }
 
 ///|
-/// True for anything whose values are stored as a real number: floats and complex.
+/// True for anything whose values are stored as a real or complex floating-point number.
 pub fn DType::is_real(self : DType) -> Bool {
   self.is_float() || self.is_complex()
 }
 
 ///|
-/// True for the dtypes an operation on integers keeps exact: integers and `bool`.
+/// True for exact integer and boolean dtypes.
 pub fn DType::is_exact(self : DType) -> Bool {
   self.is_bool() || self.is_integer()
 }
 
 ///|
 /// The float dtype that holds this one at the same width, for operations that leave the integer
-/// domain: `I8` gives `F16`, `I32` gives `F64`. Complex and float dtypes are returned unchanged.
+/// domain. Complex and float dtypes are returned unchanged.
 pub fn DType::to_real(self : DType) -> DType {
   match self {
     Bool | I8 | U8 => F16
     I16 | U16 => F32
     I32 | U32 | I64 | U64 => F64
-    F8E4M3 | F8E5M2 | F16 | Bf16 | F32 | F64 | C64 | C128 => self
+    F8E4M3
+    | F8E5M2
+    | F8E4M3Fnuz
+    | Fp6E3M2
+    | Fp6E2M3
+    | Fp4E2M1
+    | Ue8m0
+    | F16
+    | Bf16
+    | F32
+    | F64
+    | C64
+    | C128 => self
   }
 }
 
 ///|
-/// The dtype the true division of these two dtypes produces: integers turn into `float64`.
-pub fn division_dtype(left : DType, right : DType) -> DType {
-  let result = promote(left, right)
-  if result.is_exact() {
-    F64
-  } else {
-    result
-  }
-}
-
-///|
-/// The dtype that holds every value of `self` without loss, the smallest such float being `F64`.
+/// The byte width of the floating-point component of `self`.
 pub fn DType::float_size(self : DType) -> Int32 {
   match self {
-    F8E4M3 | F8E5M2 => 1
+    F8E4M3 | F8E5M2 | F8E4M3Fnuz | Fp6E3M2 | Fp6E2M3 | Fp4E2M1 | Ue8m0 => 1
     F16 | Bf16 => 2
     F32 | C64 => 4
     _ => 8

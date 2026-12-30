@@ -5,6 +5,8 @@
 
 import {
   "moonbitstack/moonvec" @v,
+  "moonbitstack/moonrand",
+  "moonbitlang/core/double",
   "moonbitlang/core/math",
 }
 

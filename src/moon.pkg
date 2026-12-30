@@ -1,11 +1,13 @@
 warnings = "-alert_experimental"
 
 import {
+  "moonbitstack/moonknob",
   "moonbitstack/moonmath/special",
   "moonbitstack/moonnum",
   "moonbitstack/moonnum/fp",
   "moonbitstack/moonvar/fixed",
   "moonbitstack/moonvar/slice",
+  "moonbitstack/moonward",
   "moonbitlang/core/math",
   "moonbitlang/core/debug",
   "moonbitlang/core/double",

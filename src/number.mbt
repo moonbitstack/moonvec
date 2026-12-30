@@ -103,6 +103,30 @@ pub fn Number::cast(self : Number, dtype : DType) -> Number {
     Bf16 => Real(@fp.Bf16::of_f64(self.to_double()).to_f64())
     F8E4M3 => Real(@fp.F8E4M3::of_f64(self.to_double()).to_f64())
     F8E5M2 => Real(@fp.F8E5M2::of_f64(self.to_double()).to_f64())
+    F8E4M3Fnuz =>
+      Real(
+        f8e4m3fnuz_to_f64(
+          f64_to_f8e4m3fnuz(self.to_double()).reinterpret_as_uint(),
+        ),
+      )
+    Fp6E3M2 =>
+      Real(
+        fp6_to_f64(
+          f64_to_fp6(self.to_double(), 3, 2).reinterpret_as_uint(),
+          3,
+          2,
+        ),
+      )
+    Fp6E2M3 =>
+      Real(
+        fp6_to_f64(
+          f64_to_fp6(self.to_double(), 2, 3).reinterpret_as_uint(),
+          2,
+          3,
+        ),
+      )
+    Fp4E2M1 => Real(@fp.Fp4E2M1::of_f64(self.to_double()).to_f64())
+    Ue8m0 => Real(@fp.Ue8m0::of_f64(self.to_double()).to_f64())
     F32 => Real(Float::from_double(self.to_double()).to_double())
     F64 => Real(self.to_double())
     C64 => {

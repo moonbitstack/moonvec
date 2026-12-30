@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// Elementwise square root; a negative input gives NaN, as IEEE 754 says, rather than an error.
+/// Elementwise square root; a negative input gives NaN.
 pub fn sqrt(a : NDArray) -> NDArray raise Refused {
   math_unary(a, Sqrt)
 }
@@ -38,13 +38,13 @@ pub fn log(a : NDArray) -> NDArray raise Refused {
 }
 
 ///|
-/// Base-two logarithm, with the same treatment of non-positive input as `log`.
+/// Base-two logarithm.
 pub fn log2(a : NDArray) -> NDArray raise Refused {
   math_unary(a, Log2)
 }
 
 ///|
-/// Base-ten logarithm, with the same treatment of non-positive input as `log`.
+/// Base-ten logarithm.
 pub fn log10(a : NDArray) -> NDArray raise Refused {
   math_unary(a, Log10)
 }
@@ -74,13 +74,13 @@ pub fn tan(a : NDArray) -> NDArray raise Refused {
 }
 
 ///|
-/// Inverse sine of each element, in radians; outside `[-1, 1]` it is NaN.
+/// Inverse sine of each element, in radians.
 pub fn arcsin(a : NDArray) -> NDArray raise Refused {
   math_unary(a, ArcSin)
 }
 
 ///|
-/// Inverse cosine of each element, in radians; outside `[-1, 1]` it is NaN.
+/// Inverse cosine of each element, in radians.
 pub fn arccos(a : NDArray) -> NDArray raise Refused {
   math_unary(a, ArcCos)
 }
@@ -116,13 +116,13 @@ pub fn arcsinh(a : NDArray) -> NDArray raise Refused {
 }
 
 ///|
-/// Inverse hyperbolic cosine of each element; below one it is NaN.
+/// Inverse hyperbolic cosine of each element.
 pub fn arccosh(a : NDArray) -> NDArray raise Refused {
   math_unary(a, ArcCosh)
 }
 
 ///|
-/// Inverse hyperbolic tangent of each element; outside `(-1, 1)` it is NaN.
+/// Inverse hyperbolic tangent of each element.
 pub fn arctanh(a : NDArray) -> NDArray raise Refused {
   math_unary(a, ArcTanh)
 }
@@ -146,14 +146,13 @@ pub fn trunc(a : NDArray) -> NDArray raise Refused {
 }
 
 ///|
-/// Rounds to the nearest integer with a tie going to the even one, the way IEEE 754 does.
+/// Rounds to the nearest integer with a tie going to even.
 pub fn rint(a : NDArray) -> NDArray raise Refused {
   math_unary(a, Rint)
 }
 
 ///|
-/// Rounds to the nearest integer, a tie going away from zero; `round` in Python 3 goes to even, so
-/// this is `rint`'s sibling, not a replacement for it.
+/// Rounds to the nearest integer, a tie going away from zero.
 pub fn round(a : NDArray) -> NDArray raise Refused {
   let out = alloc(a.shape(), a.dtype())
   let mut at = 0
@@ -180,232 +179,10 @@ pub fn radians(a : NDArray) -> NDArray raise Refused {
 }
 
 ///|
-/// The real part; a real array is returned as it is.
-pub fn real(a : NDArray) -> NDArray raise Refused {
-  match a.dtype() {
-    C64 => complex_part(a, F32, false)
-    C128 => complex_part(a, F64, false)
-    _ => a.copy()
-  }
-}
-
-///|
-/// The imaginary part; a real array gives zeros.
-pub fn imag(a : NDArray) -> NDArray raise Refused {
-  match a.dtype() {
-    C64 => complex_part(a, F32, true)
-    C128 => complex_part(a, F64, true)
-    _ => zeros(a.shape(), dtype=a.dtype())
-  }
-}
-
-///|
-/// The angle of each complex value in radians; a real array is `0` where positive and `pi` where
-/// negative.
-pub fn angle(a : NDArray) -> NDArray raise Refused {
-  let out_dtype = if a.dtype() == C64 || a.dtype() == F32 { F32 } else { F64 }
-  let out = alloc(a.shape(), out_dtype)
-  let mut at = 0
-  for_each_offset(a, fn(offset) raise Refused {
-    let value = a.buffer.read(offset)
-    let radians = if a.dtype().is_complex() {
-      c_arg(value.to_complex())
-    } else if value.to_double() < 0.0 {
-      3.141592653589793
-    } else {
-      0.0
-    }
-    out.buffer.write(at, Real(radians))
-    at = at + 1
-  })
-  out
-}
-
-///|
-/// Elementwise conjugate; a real array is returned as it is.
-pub fn conj(a : NDArray) -> NDArray raise Refused {
-  unary_map(a, a.dtype(), a.dtype(), Conjugate)
-}
-
-///|
-/// Reads one component out of a complex buffer into a real array.
-fn complex_part(
-  a : NDArray,
-  out_dtype : DType,
-  imag_part : Bool,
-) -> NDArray raise Refused {
-  let out = alloc(a.shape(), out_dtype)
-  let mut at = 0
-  for_each_offset(a, fn(offset) raise Refused {
-    let c = a.buffer.read(offset).to_complex()
-    let value = if imag_part { c.im } else { c.re }
-    out.buffer.write(at, Real(value))
-    at = at + 1
-  })
-  out
-}
-
-///|
-/// Rounds a double to the nearest integer, a tie going away from zero.
 fn round_half_away(value : Double) -> Double {
   if value >= 0.0 {
     (value + 0.5).floor()
   } else {
     (value - 0.5).ceil()
   }
-}
-
-///|
-/// Applies a function of one double to every element, keeping the array's float width.
-///
-/// The special functions come from the mathematical library rather than being written again here, so
-/// they do not go through the kernel: they are one implementation, and a backend would have to match
-/// it exactly to be worth having.
-fn map_real(a : NDArray, f : (Double) -> Double) -> NDArray raise Refused {
-  let dtype = math_dtype(a.dtype())
-  if dtype.is_complex() {
-    raise Domain(message="this function is not defined on complex numbers")
-  }
-  let out = alloc(a.shape(), dtype)
-  let mut at = 0
-  for_each_offset(a, fn(offset) raise Refused {
-    out.buffer.write(at, Real(f(a.buffer.read(offset).to_double())))
-    at = at + 1
-  })
-  out
-}
-
-///|
-/// The gamma function, from the special-function library.
-pub fn gamma(a : NDArray) -> NDArray raise Refused {
-  map_real(a, fn(x) {
-    if x.is_nan() {
-      x
-    } else if x == @double.infinity {
-      x
-    } else {
-      @special.gamma(x)
-    }
-  })
-}
-
-///|
-/// The natural logarithm of the absolute value of gamma, which stays finite where `gamma` overflows.
-pub fn lgamma(a : NDArray) -> NDArray raise Refused {
-  map_real(a, fn(x) {
-    if x.is_nan() || x == @double.infinity {
-      x
-    } else {
-      @special.lgamma(x)
-    }
-  })
-}
-
-///|
-/// The logarithmic derivative of gamma.
-pub fn digamma(a : NDArray) -> NDArray raise Refused {
-  map_real(a, @special.digamma)
-}
-
-///|
-/// The error function.
-pub fn erf(a : NDArray) -> NDArray raise Refused {
-  map_real(a, fn(x) {
-    if x.is_nan() {
-      x
-    } else if x == @double.infinity {
-      1.0
-    } else if x == @double.neg_infinity {
-      -1.0
-    } else {
-      @special.erf(x)
-    }
-  })
-}
-
-///|
-/// The complementary error function, `1 - erf(x)`, accurate for large arguments.
-pub fn erfc(a : NDArray) -> NDArray raise Refused {
-  map_real(a, fn(x) {
-    if x == @double.infinity {
-      0.0
-    } else if x == @double.neg_infinity {
-      2.0
-    } else {
-      @special.erfc(x)
-    }
-  })
-}
-
-///|
-/// The inverse of the error function.
-pub fn erfinv(a : NDArray) -> NDArray raise Refused {
-  map_real(a, @special.erfinv)
-}
-
-///|
-/// The inverse of the complementary error function.
-pub fn erfcinv(a : NDArray) -> NDArray raise Refused {
-  map_real(a, @special.erfcinv)
-}
-
-///|
-/// The beta function, elementwise over two broadcast operands.
-pub fn beta(a : NDArray, b : NDArray) -> NDArray raise Refused {
-  let dtype = math_dtype(promote(a.dtype(), b.dtype()))
-  if dtype.is_complex() {
-    raise Domain(message="beta is not defined on complex numbers")
-  }
-  let shape = broadcast_shape(a.shape(), b.shape())
-  let out = alloc(shape, dtype)
-  let plan = plan_loop(
-    shape,
-    [
-      contiguous_strides(shape),
-      broadcast_strides(a.shape(), a.strides(), shape),
-      broadcast_strides(b.shape(), b.strides(), shape),
-    ],
-    [0, a.offset(), b.offset()],
-  )
-  plan.run(fn(bases, len) raise Refused {
-    for i in 0..<len {
-      let left = a.buffer.read(bases[1] + i * plan.run_strides[1]).to_double()
-      let right = b.buffer.read(bases[2] + i * plan.run_strides[2]).to_double()
-      out.buffer.write(
-        bases[0] + i * plan.run_strides[0],
-        Real(@special.beta(left, right)),
-      )
-    }
-  })
-  out
-}
-
-///|
-/// The Riemann zeta function.
-pub fn zeta(a : NDArray) -> NDArray raise Refused {
-  map_real(a, @special.zeta)
-}
-
-///|
-/// The Bessel function of the first kind of order `order`.
-pub fn bessel_j(order~ : Double, a : NDArray) -> NDArray raise Refused {
-  map_real(a, fn(x) { @special.bessel_j(order, x) })
-}
-
-///|
-/// The Bessel function of the second kind of order `order`.
-pub fn bessel_y(order~ : Double, a : NDArray) -> NDArray raise Refused {
-  map_real(a, fn(x) { @special.bessel_y(order, x) })
-}
-
-///|
-/// The modified Bessel function of the first kind of order `order`.
-pub fn bessel_i(order~ : Double, a : NDArray) -> NDArray raise Refused {
-  map_real(a, fn(x) { @special.bessel_i(order, x) })
-}
-
-///|
-/// The modified Bessel function of the second kind of order `order`.
-pub fn bessel_k(order~ : Double, a : NDArray) -> NDArray raise Refused {
-  map_real(a, fn(x) { @special.bessel_k(order, x) })
 }

@@ -16,17 +16,36 @@ pub fn ode_bdf2((Double, ArrayView[Double]) -> Array[Double], Double, Double, Ar
 
 pub fn ode_rk45((Double, ArrayView[Double]) -> Array[Double], Double, Double, ArrayView[Double], rtol? : Double, atol? : Double, max_steps? : Int32) -> OdeSolution
 
+pub fn qmc_integrate((ArrayView[Double]) -> Double, dim~ : Int32, n? : Int32, scramble_seed? : BytesView) -> Double
+
 pub fn quad((Double) -> Double, Double, Double, tol? : Double) -> Double
 
 pub fn romberg((Double) -> Double, Double, Double, order? : Int32) -> Double
 
 pub fn simpson((Double) -> Double, Double, Double, n? : Int32) -> Double
 
+pub fn star_discrepancy(Array[Array[Double]]) -> Double
+
 pub fn trapz(ArrayView[Double], ArrayView[Double]) -> Double
 
 // Errors
 
 // Types and methods
+pub struct Halton {
+  dim : Int32
+  mut index : Int32
+}
+pub fn Halton::new(dim~ : Int32) -> Self
+pub fn Halton::next(Self) -> Array[Double]
+pub fn Halton::sample(Self, Int32) -> Array[Array[Double]]
+
+pub struct LatinHypercube {
+  dim : Int32
+  seed : BytesView
+}
+pub fn LatinHypercube::new(dim~ : Int32, seed? : BytesView) -> Self
+pub fn LatinHypercube::sample(Self, Int32, centered? : Bool) -> Array[Array[Double]]
+
 pub(all) struct OdeSolution {
   t : Array[Double]
   y : Array[Array[Double]]
@@ -39,6 +58,17 @@ pub(all) struct QuadResult {
   abserr : Double
   evals : Int32
 }
+
+pub struct Sobol {
+  dim : Int32
+  dirs : Array[Array[UInt32]]
+  scramble : Array[UInt32]
+  mut index : UInt32
+  state : Array[UInt32]
+}
+pub fn Sobol::new(dim~ : Int32, scramble_seed? : BytesView) -> Self
+pub fn Sobol::next(Self) -> Array[Double]
+pub fn Sobol::sample(Self, Int32) -> Array[Array[Double]]
 
 // Type aliases
 

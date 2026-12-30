@@ -3,8 +3,11 @@ package "moonbitstack/moonvec"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
   "moonbitstack/moonnum",
+  "moonbitstack/moonnum/fp",
   "moonbitstack/moonvar/slice",
+  "moonbitstack/moonward",
 }
 
 // Values
@@ -43,6 +46,12 @@ pub fn argmin(NDArray, axis? : Int32, keepdims? : Bool) -> NDArray raise Refused
 pub fn argsort(NDArray, axis? : Int32) -> NDArray raise Refused
 
 pub fn array(Array[Double], dtype? : DType) -> NDArray raise Refused
+
+pub fn arrow_align_64(Int32) -> Int32
+
+pub fn arrow_null_count(BytesView, Int32) -> Int32
+
+pub fn arrow_validity_byte_len(Int32) -> Int32
 
 pub fn astype(NDArray, dtype~ : DType) -> NDArray raise Refused
 
@@ -104,7 +113,9 @@ pub fn dot(NDArray, NDArray) -> NDArray raise Refused
 
 pub fn dot_general(NDArray, NDArray, lhs_contract~ : Array[Int32], rhs_contract~ : Array[Int32], lhs_batch? : Array[Int32], rhs_batch? : Array[Int32]) -> NDArray raise Refused
 
-pub fn einsum(StringView, Array[NDArray]) -> NDArray raise Refused
+pub fn einsum(StringView, Array[NDArray], strategy? : PathStrategy) -> NDArray raise Refused
+
+pub fn einsum_path(StringView, Array[NDArray], strategy? : PathStrategy) -> ContractionPath raise Refused
 
 pub fn equal(NDArray, NDArray) -> NDArray raise Refused
 
@@ -130,6 +141,9 @@ pub fn eye(n~ : Int32, m? : Int32, k? : Int32, dtype? : DType) -> NDArray raise 
 
 pub fn fabs(NDArray) -> NDArray raise Refused
 
+#callsite(autofill(loc))
+pub fn fancy_take(NDArray, Array[Array[Int32]], loc~ : SourceLoc) -> NDArray raise Refused
+
 pub fn flatten(NDArray) -> NDArray raise Refused
 
 pub fn floor(NDArray) -> NDArray raise Refused
@@ -139,6 +153,8 @@ pub fn floor_divide(NDArray, NDArray) -> NDArray raise Refused
 pub fn for_each_offset(NDArray, (Int32) -> Unit raise Refused) -> Unit raise Refused
 
 pub fn format_real(Double) -> String
+
+pub fn from_arrow_buffers(BytesView, dtype~ : DType, len~ : Int32, validity? : BytesView) -> (NDArray, NDArray?) raise Refused
 
 pub fn from_bytes(Bytes, Array[Int32], dtype~ : DType) -> NDArray raise Refused
 
@@ -206,6 +222,8 @@ pub fn mask(NDArray, Array[Bool], axis? : Int32) -> NDArray raise Refused
 
 pub fn matmul(NDArray, NDArray) -> NDArray raise Refused
 
+pub fn matmul_mx(NDArray, MxArray) -> NDArray raise Refused
+
 pub fn matrix(Array[Array[Double]], dtype? : DType) -> NDArray raise Refused
 
 pub fn max(NDArray, axis? : Int32, keepdims? : Bool) -> NDArray raise Refused
@@ -230,9 +248,15 @@ pub fn multiply(NDArray, NDArray) -> NDArray raise Refused
 
 pub fn multiply_scalar(NDArray, Double) -> NDArray raise Refused
 
+pub fn mx_dequantize_f32(MxBlock) -> Array[Float]
+
+pub fn mx_quantize_f32(ArrayView[Float], format? : MxFormat) -> MxBlock
+
 pub fn negative(NDArray) -> NDArray raise Refused
 
 pub fn not_equal(NDArray, NDArray) -> NDArray raise Refused
+
+pub fn null_bitmap_to_mask(BytesView, Int32) -> NDArray raise Refused
 
 pub fn ones(Array[Int32], dtype? : DType) -> NDArray raise Refused
 
@@ -251,6 +275,9 @@ pub fn prod(NDArray, axis? : Int32, keepdims? : Bool) -> NDArray raise Refused
 pub fn promote(DType, DType) -> DType
 
 pub fn promote_all(ArrayView[DType]) -> DType
+
+#callsite(autofill(loc))
+pub fn put_mask(NDArray, NDArray, Number, loc~ : SourceLoc) -> Unit raise Refused
 
 pub fn radians(NDArray) -> NDArray raise Refused
 
@@ -281,7 +308,8 @@ pub fn sin(NDArray) -> NDArray raise Refused
 
 pub fn sinh(NDArray) -> NDArray raise Refused
 
-pub fn slice(NDArray, Array[Index]) -> NDArray raise Refused
+#callsite(autofill(loc))
+pub fn slice(NDArray, Array[Index], loc~ : SourceLoc) -> NDArray raise Refused
 
 pub fn sort(NDArray, axis? : Int32) -> NDArray raise Refused
 
@@ -315,6 +343,8 @@ pub fn tan(NDArray) -> NDArray raise Refused
 
 pub fn tanh(NDArray) -> NDArray raise Refused
 
+pub fn to_arrow_buffers(NDArray, valid_mask? : NDArray) -> ArrowArrayLayout raise Refused
+
 pub fn trace(NDArray, offset? : Int32) -> NDArray raise Refused
 
 pub fn transpose(NDArray, axes? : Array[Int32]) -> NDArray raise Refused
@@ -324,6 +354,9 @@ pub fn trunc(NDArray) -> NDArray raise Refused
 pub fn variance(NDArray, axis? : Int32, ddof? : Int32, keepdims? : Bool) -> NDArray raise Refused
 
 pub fn vstack(Array[NDArray]) -> NDArray raise Refused
+
+#callsite(autofill(loc))
+pub fn where_(NDArray, NDArray, NDArray, loc~ : SourceLoc) -> NDArray raise Refused
 
 pub fn zeros(Array[Int32], dtype? : DType) -> NDArray raise Refused
 
@@ -345,8 +378,17 @@ pub(all) suberror Refused {
 pub fn Refused::message(Self) -> String
 pub impl Show for Refused
 pub impl @debug.Debug for Refused
+pub impl @moonward.ErrorClassified for Refused
 
 // Types and methods
+pub struct ArrowArrayLayout {
+  dtype : DType
+  len : Int32
+  null_count : Int32
+  validity : BytesView?
+  values : BytesView
+}
+
 pub struct Buffer {
   dtype : DType
   len : Int32
@@ -367,6 +409,13 @@ pub fn Buffer::read(Self, Int32) -> Number raise Refused
 pub fn Buffer::to_bytes(Self) -> Bytes
 pub fn Buffer::write(Self, Int32, Number) -> Unit raise Refused
 
+#derive(Eq, @debug.Debug)
+pub(all) struct ContractionPath {
+  steps : Array[(Int32, Int32)]
+  flops : Double
+  peak_size : Double
+}
+
 pub(all) enum DType {
   Bool
   I8
@@ -381,17 +430,24 @@ pub(all) enum DType {
   Bf16
   F8E4M3
   F8E5M2
+  F8E4M3Fnuz
+  Fp6E3M2
+  Fp6E2M3
+  Fp4E2M1
+  Ue8m0
   F32
   F64
   C64
   C128
 }
+pub fn DType::bit_width(Self) -> Int32
 pub fn DType::float_size(Self) -> Int32
 pub fn DType::is_bool(Self) -> Bool
 pub fn DType::is_complex(Self) -> Bool
 pub fn DType::is_exact(Self) -> Bool
 pub fn DType::is_float(Self) -> Bool
 pub fn DType::is_integer(Self) -> Bool
+pub fn DType::is_microscaling(Self) -> Bool
 pub fn DType::is_real(Self) -> Bool
 pub fn DType::is_signed(Self) -> Bool
 pub fn DType::item_size(Self) -> Int32
@@ -409,6 +465,33 @@ pub(all) enum Index {
   NewAxis
   Take(Array[Int32])
   Mask(Array[Bool])
+}
+
+pub struct MxArray {
+  format : MxFormat
+  shape : Array[Int32]
+  blocks : Array[MxBlock]
+}
+pub fn MxArray::block_count(Self) -> Int32
+pub fn MxArray::from_ndarray(NDArray, format? : MxFormat) -> Self raise Refused
+pub fn MxArray::shape(Self) -> Array[Int32]
+pub fn MxArray::to_ndarray(Self) -> NDArray raise Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MxBlock {
+  format : MxFormat
+  scale : @fp.Ue8m0
+  data : Bytes
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MxFormat {
+  MxFp8E4M3
+  MxFp8E5M2
+  MxFp6E3M2
+  MxFp6E2M3
+  MxFp4E2M1
+  MxInt8
 }
 
 pub struct NDArray {
@@ -471,6 +554,12 @@ pub impl Eq for Number
 pub impl Show for Number
 pub impl @debug.Debug for Number
 
+#derive(Eq, @debug.Debug)
+pub(all) enum PathStrategy {
+  Greedy
+  BranchAndBound
+}
+
 pub struct Plan {
   outer_sizes : Array[Int32]
   outer_strides : Array[Array[Int32]]
@@ -487,6 +576,17 @@ pub(all) struct TensorLayout {
   byte_offset : Int32
   dtype : DType
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VecConfig {
+  use_simd : Bool
+  einsum_strategy : PathStrategy
+  exact_path_limit : Int32
+  default_dtype : DType
+}
+pub fn VecConfig::preset() -> Self
+#callsite(autofill(loc))
+pub fn VecConfig::resolve(config? : Self, use_simd? : Bool, einsum_strategy? : PathStrategy, exact_path_limit? : Int32, default_dtype? : DType, wins? : @moonknob.Wins, loc~ : SourceLoc) -> Self
 
 // Type aliases
 pub using @moonnum {type Complex}

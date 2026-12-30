@@ -2,8 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// The dtype a reduction produces: a sum of booleans counts in `int64`, and everything else keeps
-/// the array's dtype.
 fn reduction_dtype(dtype : DType, op : ReduceOp) -> DType {
   match op {
     Sum | Product =>
@@ -21,9 +19,6 @@ fn reduction_dtype(dtype : DType, op : ReduceOp) -> DType {
 
 ///|
 /// Sums the elements, either all of them or along one axis.
-///
-/// A full reduction returns a 0-dimensional array; `keepdims` keeps the reduced axis with length 1
-/// so the result still broadcasts against the input.
 pub fn sum(
   a : NDArray,
   axis? : Int32,
@@ -83,131 +78,6 @@ pub fn all(
 }
 
 ///|
-/// The arithmetic mean: an integer array answers in `float64`, and an empty axis gives NaN rather
-/// than an error, since there is a count to divide by, namely zero.
-pub fn mean(
-  a : NDArray,
-  axis? : Int32,
-  keepdims~ : Bool = false,
-) -> NDArray raise Refused {
-  let totals = sum(a, axis?, keepdims~)
-  let count = count_along(a, axis)
-  let dtype = if totals.dtype().is_exact() { F64 } else { totals.dtype() }
-  let out = alloc(totals.shape(), dtype)
-  let mut at = 0
-  for_each_offset(totals, fn(offset) raise Refused {
-    out.buffer.write(
-      at,
-      Real(totals.buffer.read(offset).to_double() / count.to_double()),
-    )
-    at = at + 1
-  })
-  out
-}
-
-///|
-/// The variance with `ddof` degrees of freedom removed from the count: the population variance by
-/// default, the sample variance with `ddof=1`.
-pub fn variance(
-  a : NDArray,
-  axis? : Int32,
-  ddof~ : Int32 = 0,
-  keepdims~ : Bool = false,
-) -> NDArray raise Refused {
-  let count = count_along(a, axis)
-  if count - ddof <= 0 {
-    raise Domain(
-      message="variance needs more values than the degrees of freedom removed",
-    )
-  }
-  let average = mean(a, axis?, keepdims=true)
-  let spread = subtract(a, average)
-  let squared = multiply(spread, spread)
-  let totals = sum(squared, axis?, keepdims=true)
-  let dtype = if totals.dtype().is_exact() { F64 } else { totals.dtype() }
-  let values = totals.to_numbers()
-  let out = alloc(reduced_shape(a, axis, keepdims), dtype)
-  for i in 0..<values.length() {
-    out.buffer.write(
-      i,
-      Real(values[i].to_double() / (count - ddof).to_double()),
-    )
-  }
-  out
-}
-
-///|
-/// The standard deviation, the square root of the variance.
-pub fn std(
-  a : NDArray,
-  axis? : Int32,
-  ddof~ : Int32 = 0,
-  keepdims~ : Bool = false,
-) -> NDArray raise Refused {
-  let spread = variance(a, axis?, ddof~, keepdims~)
-  let values = spread.to_numbers()
-  let out = alloc(spread.shape(), spread.dtype())
-  for i in 0..<values.length() {
-    out.buffer.write(i, Real(values[i].to_double().sqrt()))
-  }
-  out
-}
-
-///|
-/// The index of the smallest element along the axis; the first one wins a tie.
-pub fn argmin(
-  a : NDArray,
-  axis? : Int32,
-  keepdims~ : Bool = false,
-) -> NDArray raise Refused {
-  arg_reduce(a, axis?, keepdims, false)
-}
-
-///|
-/// The index of the largest element along the axis; the first one wins a tie.
-pub fn argmax(
-  a : NDArray,
-  axis? : Int32,
-  keepdims~ : Bool = false,
-) -> NDArray raise Refused {
-  arg_reduce(a, axis?, keepdims, true)
-}
-
-///|
-/// The shape a reduction leaves behind: the axis removed, or kept with length 1, or every axis kept
-/// when the reduction covered the whole array.
-fn reduced_shape(
-  a : NDArray,
-  axis : Int32?,
-  keepdims : Bool,
-) -> Array[Int32] raise Refused {
-  match axis {
-    None => if keepdims { Array::make(a.ndim(), 1) } else { [] }
-    Some(axis) => {
-      let position = check_axis(a, axis)
-      if keepdims {
-        let shape = a.shape()
-        shape[position] = 1
-        shape
-      } else {
-        remove_axis(a.shape(), position)
-      }
-    }
-  }
-}
-
-///|
-/// How many elements a reduction along `axis` folds; the whole array when `axis` is absent.
-fn count_along(a : NDArray, axis : Int32?) -> Int32 raise Refused {
-  match axis {
-    None => a.size()
-    Some(axis) => a.shape()[check_axis(a, axis)]
-  }
-}
-
-///|
-/// The body of the reductions: either one value over the whole array, or one per position along the
-/// removed axis.
 fn reduce(
   a : NDArray,
   op : ReduceOp,
@@ -276,85 +146,6 @@ fn reduce(
 }
 
 ///|
-fn arg_reduce(
-  a : NDArray,
-  axis? : Int32,
-  keepdims : Bool,
-  largest : Bool,
-) -> NDArray raise Refused {
-  match axis {
-    None => {
-      if a.size() == 0 {
-        raise EmptyAxis(axis=0)
-      }
-      let mut best = 0
-      let mut best_value = Boolean(false)
-      let mut first = true
-      let mut at = 0
-      for_each_offset(a, fn(offset) raise Refused {
-        let value = a.buffer.read(offset)
-        let better = if first {
-          true
-        } else if largest {
-          value.compare_value(best_value) > 0
-        } else {
-          value.compare_value(best_value) < 0
-        }
-        if better {
-          best = at
-          best_value = value
-          first = false
-        }
-        at = at + 1
-      })
-      let shape = if keepdims { Array::make(a.ndim(), 1) } else { [] }
-      let out = alloc(shape, I64)
-      out.buffer.write(0, Signed(best.to_int64()))
-      out
-    }
-    Some(axis) => {
-      let position = check_axis(a, axis)
-      let length = a.shape()[position]
-      if length == 0 {
-        raise EmptyAxis(axis=position)
-      }
-      let out_shape = if keepdims {
-        let shape = a.shape()
-        shape[position] = 1
-        shape
-      } else {
-        remove_axis(a.shape(), position)
-      }
-      let out = alloc(out_shape, I64)
-      let stride = a.strides()[position]
-      let mut at = 0
-      for_each_outer(a, position, fn(base, index) raise Refused {
-        let mut best = 0
-        let mut best_value = a.buffer.read(base)
-        for i in 1..<length {
-          let value = a.buffer.read(base + i * stride)
-          let better = if largest {
-            value.compare_value(best_value) > 0
-          } else {
-            value.compare_value(best_value) < 0
-          }
-          if better {
-            best = i
-            best_value = value
-          }
-        }
-        out.buffer.write(at, Signed(best.to_int64()))
-        at = at + 1
-        ignore(index)
-      })
-      out
-    }
-  }
-}
-
-///|
-/// Checks that `axis` names one of the axes, negative counting from the end, and returns its
-/// position from the front.
 fn check_axis(a : NDArray, axis : Int32) -> Int32 raise Refused {
   let ndim = a.ndim()
   let position = if axis < 0 { axis + ndim } else { axis }
@@ -365,7 +156,6 @@ fn check_axis(a : NDArray, axis : Int32) -> Int32 raise Refused {
 }
 
 ///|
-/// The shape without one axis.
 fn remove_axis(shape : Array[Int32], position : Int32) -> Array[Int32] {
   let out : Array[Int32] = []
   for i in 0..<shape.length() {
@@ -377,8 +167,6 @@ fn remove_axis(shape : Array[Int32], position : Int32) -> Array[Int32] {
 }
 
 ///|
-/// Visits the start of every slice along `axis`, in row-major order over the other axes, passing the
-/// buffer offset of the slice's first element.
 fn for_each_outer(
   a : NDArray,
   axis : Int32,

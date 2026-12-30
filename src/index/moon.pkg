@@ -1,4 +1,10 @@
-// Shared in-memory vector search indices (Flat, KDTree, HNSW, IVF-PQ).
+// Shared in-memory vector search indices (Flat, KdTree, Hnsw, IvfPq, Vamana, RaBitQ).
 import {
+  "moonbitstack/moonknob",
+  "moonbitstack/moonrand",
+  "moonbitstack/moonvar/fixed",
   "moonbitstack/moonvec/dist",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/math",
 }

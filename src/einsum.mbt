@@ -3,9 +3,6 @@
 
 ///|
 /// General tensor contraction (`dot_general` in the XLA / JAX sense).
-///
-/// Contracts `lhs_contract` axes of `lhs` with `rhs_contract` axes of `rhs` while preserving
-/// aligned `lhs_batch` / `rhs_batch` leading dimensions.
 pub fn dot_general(
   lhs : NDArray,
   rhs : NDArray,
@@ -131,198 +128,172 @@ fn normalize_axes(
 }
 
 ///|
-/// Einstein summation over operands using NumPy-style subscripts (`"ij,jk->ik"`, `"ii->"`,
-/// `"bij,bjk->bik"`, `"...ij,...jk->...ik"`, or implicit `"ij,jk"`).
+/// Einstein summation over operands using NumPy-style subscripts.
+///
+/// Uses `einsum_path` (`Greedy` or `BranchAndBound`) to reduce multi-operand networks (`N >= 3`)
+/// into a sequence of pairwise `dot_general` contractions instead of a naive Cartesian loop.
 pub fn einsum(
   subscripts : StringView,
   operands : Array[NDArray],
+  strategy~ : PathStrategy = Greedy,
 ) -> NDArray raise Refused {
-  if operands.is_empty() {
-    raise Domain(message="einsum needs at least one operand")
-  }
-  let raw = subscripts.to_owned().replace_all(old=" ", new="")
-  let mut explicit = false
-  let mut lhs_part = raw
-  let mut out_spec = ""
-  match raw.find("->") {
-    Some(idx) => {
-      explicit = true
-      lhs_part = raw[:idx].to_owned()
-      out_spec = raw[idx + 2:].to_owned()
-    }
-    None => ()
-  }
-  let in_specs = lhs_part.split(",").collect().map(fn(s) { s.to_owned() })
-  if in_specs.length() != operands.length() {
-    raise ShapeMismatch(want=[in_specs.length()], got=[operands.length()])
-  }
-  // Parse each input spec, expanding `...` into synthetic ellipsis axis labels.
-  let parsed_inputs : Array[Array[Int32]] = []
-  let mut ell_ndim : Int32 = -1
-  for i in 0..<in_specs.length() {
-    let spec = in_specs[i]
-    let ndim = operands[i].ndim()
-    let (prefix, suffix, has_ell) = split_ellipsis(spec)
-    if has_ell {
-      let fixed = prefix.length() + suffix.length()
-      if fixed > ndim {
-        raise ShapeMismatch(want=[fixed], got=[ndim])
-      }
-      let e = ndim - fixed
-      if ell_ndim >= 0 && e != ell_ndim {
-        raise ShapeMismatch(want=[ell_ndim], got=[e])
-      }
-      ell_ndim = e
-    } else if spec.length() != ndim {
-      raise ShapeMismatch(want=[spec.length()], got=[ndim])
-    }
-  }
-  if ell_ndim < 0 {
-    ell_ndim = 0
-  }
-  // Assign integer IDs: 0..255 for ASCII char labels, 1000+k for ellipsis dims.
-  let dim_sizes : Map[Int32, Int32] = Map([])
-  let label_counts : Map[Int32, Int32] = Map([])
-  let mut has_intra_repeat = false
-  for i in 0..<in_specs.length() {
-    let labels = expand_spec(in_specs[i], ell_ndim)
-    let shape = operands[i].shape()
-    let seen_here : Map[Int32, Bool] = Map([])
-    for ax in 0..<labels.length() {
-      let lbl = labels[ax]
-      let sz = shape[ax]
-      match dim_sizes.get(lbl) {
-        Some(prev) =>
-          if prev != sz {
-            raise ShapeMismatch(want=[prev], got=[sz])
-          }
-        None => dim_sizes[lbl] = sz
-      }
-      if seen_here.contains(lbl) {
-        has_intra_repeat = true
-      }
-      seen_here[lbl] = true
-      label_counts[lbl] = label_counts.get_or_default(lbl, 0) + 1
-    }
-    parsed_inputs.push(labels)
-  }
-  let out_labels : Array[Int32] = if explicit {
-    let (p, s, has_ell) = split_ellipsis(out_spec)
-    let expanded = expand_spec(out_spec, ell_ndim)
-    let seen_out : Map[Int32, Bool] = Map([])
-    for lbl in expanded {
-      if !dim_sizes.contains(lbl) {
-        raise Domain(message="einsum output label does not appear in inputs")
-      }
-      if seen_out.contains(lbl) {
-        raise Domain(message="einsum output cannot repeat a label")
-      }
-      seen_out[lbl] = true
-    }
-    ignore((p, s, has_ell))
-    expanded
-  } else {
-    // Implicit mode: ellipsis dims (if any) first, then sorted labels with count == 1.
-    let single : Array[Int32] = []
-    for k in 0..<ell_ndim {
-      let lbl = 1000 + k
-      if label_counts.get_or_default(lbl, 0) == 1 {
-        single.push(lbl)
-      }
-    }
-    let alpha : Array[Int32] = []
-    for kv in label_counts {
-      if kv.0 < 1000 && kv.1 == 1 {
-        alpha.push(kv.0)
-      }
-    }
-    alpha.sort()
-    for lbl in alpha {
-      single.push(lbl)
-    }
-    single
-  }
-  // Fast path: 2 operands without intra-operand repeated labels -> dot_general + transpose.
+  let (parsed_inputs, out_labels, dim_sizes, has_intra_repeat) = parse_einsum_spec(
+    subscripts, operands,
+  )
   if operands.length() == 2 && !has_intra_repeat {
-    let l_labels = parsed_inputs[0]
-    let r_labels = parsed_inputs[1]
-    let out_set : Map[Int32, Bool] = Map([])
-    for lbl in out_labels {
-      out_set[lbl] = true
-    }
-    let lhs_batch : Array[Int32] = []
-    let rhs_batch : Array[Int32] = []
-    let lhs_contract : Array[Int32] = []
-    let rhs_contract : Array[Int32] = []
-    let dg_labels : Array[Int32] = []
-    let r_pos : Map[Int32, Int32] = Map([])
-    for i in 0..<r_labels.length() {
-      r_pos[r_labels[i]] = i
-    }
-    for i in 0..<l_labels.length() {
-      let lbl = l_labels[i]
-      match r_pos.get(lbl) {
-        Some(j) =>
-          if out_set.contains(lbl) {
-            lhs_batch.push(i)
-            rhs_batch.push(j)
-            dg_labels.push(lbl)
-          } else {
-            lhs_contract.push(i)
-            rhs_contract.push(j)
-          }
-        None => ()
+    return contract_pair(
+      operands[0],
+      operands[1],
+      parsed_inputs[0],
+      parsed_inputs[1],
+      out_labels,
+    )
+  }
+  if operands.length() >= 3 && !has_intra_repeat {
+    let plan = plan_contraction(parsed_inputs, out_labels, dim_sizes, strategy~)
+    let work_ops = operands.copy()
+    let work_labels = parsed_inputs.copy()
+    for step in plan.steps {
+      let (i, j) = step
+      let a = work_ops[i]
+      let b = work_ops[j]
+      let la = work_labels[i]
+      let lb = work_labels[j]
+      let keep : Map[Int32, Bool] = Map([])
+      for lbl in out_labels {
+        keep[lbl] = true
       }
-    }
-    for i in 0..<l_labels.length() {
-      let lbl = l_labels[i]
-      if !r_pos.contains(lbl) {
-        if out_set.contains(lbl) {
-          dg_labels.push(lbl)
-        }
-      }
-    }
-    for j in 0..<r_labels.length() {
-      let lbl = r_labels[j]
-      if !l_labels.contains(lbl) {
-        if out_set.contains(lbl) {
-          dg_labels.push(lbl)
-        }
-      }
-    }
-    if dg_labels.length() == out_labels.length() {
-      let contracted = dot_general(
-        operands[0],
-        operands[1],
-        lhs_contract~,
-        rhs_contract~,
-        lhs_batch~,
-        rhs_batch~,
-      )
-      let perm : Array[Int32] = []
-      let mut identity = true
-      for i in 0..<out_labels.length() {
-        let target = out_labels[i]
-        let mut found = -1
-        for k in 0..<dg_labels.length() {
-          if dg_labels[k] == target {
-            found = k
-            break
+      for k in 0..<work_labels.length() {
+        if k != i && k != j {
+          for lbl in work_labels[k] {
+            keep[lbl] = true
           }
         }
-        if found != i {
-          identity = false
+      }
+      let inter_out : Array[Int32] = []
+      for lbl in la {
+        if keep.contains(lbl) && !inter_out.contains(lbl) {
+          inter_out.push(lbl)
         }
-        perm.push(found)
       }
-      return if identity {
-        contracted
-      } else {
-        transpose(contracted, axes=perm)
+      for lbl in lb {
+        if keep.contains(lbl) && !inter_out.contains(lbl) {
+          inter_out.push(lbl)
+        }
       }
+      let c = contract_pair(a, b, la, lb, inter_out)
+      let hi = if i > j { i } else { j }
+      let lo = if i > j { j } else { i }
+      let _ = work_ops.remove(hi)
+      let _ = work_ops.remove(lo)
+      let _ = work_labels.remove(hi)
+      let _ = work_labels.remove(lo)
+      work_ops.push(c)
+      work_labels.push(inter_out)
+    }
+    return align_labels(work_ops[0], work_labels[0], out_labels)
+  }
+  einsum_general_loop(operands, parsed_inputs, out_labels, dim_sizes)
+}
+
+///|
+fn align_labels(
+  arr : NDArray,
+  cur : Array[Int32],
+  want : Array[Int32],
+) -> NDArray raise Refused {
+  if cur.length() != want.length() {
+    raise ShapeMismatch(want=cur, got=want)
+  }
+  let perm : Array[Int32] = []
+  let mut identity = true
+  for i in 0..<want.length() {
+    let mut found = -1
+    for k in 0..<cur.length() {
+      if cur[k] == want[i] {
+        found = k
+        break
+      }
+    }
+    if found < 0 {
+      raise Domain(message="einsum label alignment failed")
+    }
+    if found != i {
+      identity = false
+    }
+    perm.push(found)
+  }
+  if identity {
+    arr
+  } else {
+    transpose(arr, axes=perm)
+  }
+}
+
+///|
+fn contract_pair(
+  a : NDArray,
+  b : NDArray,
+  la : Array[Int32],
+  lb : Array[Int32],
+  out_labels : Array[Int32],
+) -> NDArray raise Refused {
+  let out_set : Map[Int32, Bool] = Map([])
+  for lbl in out_labels {
+    out_set[lbl] = true
+  }
+  let lhs_batch : Array[Int32] = []
+  let rhs_batch : Array[Int32] = []
+  let lhs_contract : Array[Int32] = []
+  let rhs_contract : Array[Int32] = []
+  let dg_labels : Array[Int32] = []
+  let r_pos : Map[Int32, Int32] = Map([])
+  for i in 0..<lb.length() {
+    r_pos[lb[i]] = i
+  }
+  for i in 0..<la.length() {
+    let lbl = la[i]
+    match r_pos.get(lbl) {
+      Some(j) =>
+        if out_set.contains(lbl) {
+          lhs_batch.push(i)
+          rhs_batch.push(j)
+          dg_labels.push(lbl)
+        } else {
+          lhs_contract.push(i)
+          rhs_contract.push(j)
+        }
+      None => ()
     }
   }
-  // General path: works for 1, 2, or N operands, traces, diagonals, and arbitrary reductions.
+  for lbl in la {
+    if !r_pos.contains(lbl) && out_set.contains(lbl) {
+      dg_labels.push(lbl)
+    }
+  }
+  for lbl in lb {
+    if !la.contains(lbl) && out_set.contains(lbl) {
+      dg_labels.push(lbl)
+    }
+  }
+  let contracted = dot_general(
+    a,
+    b,
+    lhs_contract~,
+    rhs_contract~,
+    lhs_batch~,
+    rhs_batch~,
+  )
+  align_labels(contracted, dg_labels, out_labels)
+}
+
+///|
+fn einsum_general_loop(
+  operands : Array[NDArray],
+  parsed_inputs : Array[Array[Int32]],
+  out_labels : Array[Int32],
+  dim_sizes : Map[Int32, Int32],
+) -> NDArray raise Refused {
   let dtypes = operands.map(fn(op) { op.dtype() })
   let out_dtype = promote_all(dtypes[:])
   let out_shape = out_labels.map(fn(lbl) { dim_sizes.get_or_default(lbl, 1) })
@@ -387,39 +358,6 @@ pub fn einsum(
       idx[d] = 0
       d = d - 1
     }
-  }
-  out
-}
-
-///|
-fn split_ellipsis(spec : String) -> (String, String, Bool) raise Refused {
-  match spec.find("...") {
-    Some(idx) => {
-      let prefix = spec[:idx].to_owned()
-      let suffix = spec[idx + 3:].to_owned()
-      if suffix.contains("...") {
-        raise Domain(message="einsum allows at most one ellipsis per operand")
-      }
-      (prefix, suffix, true)
-    }
-    None => (spec, "", false)
-  }
-}
-
-///|
-fn expand_spec(spec : String, ell_ndim : Int32) -> Array[Int32] raise Refused {
-  let (prefix, suffix, has_ell) = split_ellipsis(spec)
-  let out : Array[Int32] = []
-  for i in 0..<prefix.length() {
-    out.push(prefix.code_unit_at(i).to_int())
-  }
-  if has_ell {
-    for k in 0..<ell_ndim {
-      out.push(1000 + k)
-    }
-  }
-  for i in 0..<suffix.length() {
-    out.push(suffix.code_unit_at(i).to_int())
   }
   out
 }

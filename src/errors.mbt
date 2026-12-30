@@ -81,3 +81,8 @@ pub impl Show for Refused with fn output(self, logger) {
 pub impl @debug.Debug for Refused with fn to_repr(self) {
   @debug.Repr::literal(self.message())
 }
+
+///|
+pub impl @moonward.ErrorClassified for Refused with fn error_class(_self) {
+  @moonward.Refused
+}
