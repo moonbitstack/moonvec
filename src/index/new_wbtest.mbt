@@ -43,8 +43,10 @@ test "index config and multi-layer hnsw ivfpq vamana rabitq" {
   let ivf = IvfPq::build(vecs, nlist=4, m_sub=4, ks=8, metric=L2)
   let ir = search_via_trait(ivf, q, 3)
   assert_true(ir.length() >= 1)
+  assert_true(ivf.remove(ir[0].0))
   let ivf2 = IvfPq::decode(ivf.encode()).unwrap()
-  assert_eq(ivf2.search(q, 3).length(), ir.length())
+  assert_eq(ivf2.len(), ivf.len())
+  assert_true(ivf2.search(q, 3).all(fn(p) { p.0 != ir[0].0 }))
   let vam = Vamana::build(
     vecs,
     metric=L2,
@@ -54,6 +56,10 @@ test "index config and multi-layer hnsw ivfpq vamana rabitq" {
     alpha=1.2,
   )
   assert_eq(search_via_trait(vam, q, 1)[0].0, 17)
+  let vam2 = Vamana::decode(vam.encode()).unwrap()
+  assert_eq(vam2.search(q, 1)[0].0, 17)
   let rq = RaBitQIndex::build(vecs, metric=L2, rerank_k=16)
   assert_eq(search_via_trait(rq, q, 1)[0].0, 17)
+  let rq2 = RaBitQIndex::decode(rq.encode()).unwrap()
+  assert_eq(rq2.search(q, 1)[0].0, 17)
 }

@@ -119,6 +119,7 @@ pub struct RaBitQIndex {
 }
 pub fn RaBitQIndex::add(Self, Array[Double]) -> Int32
 pub fn RaBitQIndex::build(Array[Array[Double]], metric? : Metric, rerank_k? : Int32, seed? : BytesView) -> Self
+pub fn RaBitQIndex::decode(Bytes, seed? : BytesView) -> Self?
 pub fn RaBitQIndex::encode(Self) -> Bytes
 pub fn RaBitQIndex::estimate_dist_sq(Self, Double, Array[UInt64], Int32) -> Double
 pub fn RaBitQIndex::len(Self) -> Int32
@@ -141,6 +142,7 @@ pub struct Vamana {
 }
 pub fn Vamana::add(Self, Array[Double]) -> Int32
 pub fn Vamana::build(Array[Array[Double]], metric? : Metric, r? : Int32, l_build? : Int32, l_search? : Int32, alpha? : Double, seed? : BytesView) -> Self
+pub fn Vamana::decode(Bytes) -> Self?
 pub fn Vamana::encode(Self) -> Bytes
 pub fn Vamana::len(Self) -> Int32
 pub fn Vamana::new(metric? : Metric, r? : Int32, l_build? : Int32, l_search? : Int32, alpha? : Double) -> Self

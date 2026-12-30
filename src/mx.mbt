@@ -130,7 +130,7 @@ fn compute_mx_scale(chunk : ArrayView[Float], fmt_max : Double) -> @fp.Ue8m0 {
     return @fp.Ue8m0::from_bits(127U)
   }
   let ratio = max_abs / fmt_max
-  let exp = (@math.ln(ratio) / 0.6931471805599453).floor().to_int()
+  let exp = (@math.ln(ratio) / 0.6931471805599453).ceil().to_int()
   let biased = exp + 127
   let clamped = if biased < 0 { 0 } else if biased > 254 { 254 } else { biased }
   @fp.Ue8m0::from_bits(clamped.reinterpret_as_uint())

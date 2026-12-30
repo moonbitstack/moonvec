@@ -238,6 +238,10 @@ pub fn IvfPq::encode(self : IvfPq) -> Bytes {
       }
     }
   }
+  push_i32(buf, self.deleted.length())
+  for d in self.deleted {
+    buf.push(if d { b'\x01' } else { b'\x00' })
+  }
   Bytes::from_array(buf[:])
 }
 
@@ -342,6 +346,21 @@ pub fn IvfPq::decode(bytes : Bytes) -> IvfPq? {
     }
     lists.push(lst)
   }
+  let deleted : Array[Bool] = if pos.val + 4 <= bytes.length() {
+    match read_i32(view, pos) {
+      Some(nd) if nd >= 0 && pos.val + nd <= bytes.length() => {
+        let out = Array::make(nd, false)
+        for i = 0; i < nd; i = i + 1 {
+          out[i] = bytes[pos.val] != b'\x00'
+          pos.val += 1
+        }
+        out
+      }
+      _ => Array::make(n_total, false)
+    }
+  } else {
+    Array::make(n_total, false)
+  }
   Some({
     metric,
     nlist,
@@ -352,6 +371,6 @@ pub fn IvfPq::decode(bytes : Bytes) -> IvfPq? {
     centroids,
     codebooks,
     lists,
-    deleted: Array::make(n_total, false),
+    deleted,
   })
 }

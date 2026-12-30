@@ -83,6 +83,7 @@ pub fn broadcast_dim_idempotent(
 }
 
 ///|
+#proof_pure
 pub fn slice_offset_in_bounds(
   base : Int32,
   index : Int32,
@@ -143,6 +144,7 @@ pub fn mx_block_count_bound(
 }
 
 ///|
+#proof_pure
 pub fn mx_block_slot_in_bounds(
   block_idx : Int32,
   elem_off : Int32,
@@ -193,6 +195,7 @@ pub fn hnsw_level_clamped(
 }
 
 ///|
+#proof_pure
 pub fn reshape_element_count_ok(
   rows : Int32,
   cols : Int32,
@@ -202,4 +205,58 @@ pub fn reshape_element_count_ok(
   cols >= 0 &&
   total >= 0 &&
   (rows == 0 || (cols == total / rows && total % rows == 0))
+}
+
+///|
+pub fn broadcast_dim_assoc(
+  a : Int32,
+  b : Int32,
+  c : Int32,
+) -> Bool where {
+  proof_require: a >= 1 &&
+  b >= 1 &&
+  c >= 1 &&
+  (a == b || a == 1 || b == 1) &&
+  (b == c || b == 1 || c == 1) &&
+  (a == c || a == 1 || c == 1),
+  proof_ensure: result => result,
+} {
+  let ab = if a == 1 { b } else { a }
+  let ab_c = if ab == 1 { c } else { ab }
+  let bc = if b == 1 { c } else { b }
+  let a_bc = if a == 1 { bc } else { a }
+  ab_c == a_bc
+}
+
+///|
+pub fn mx_block_index_flat(
+  block_idx : Int32,
+  elem_off : Int32,
+  total_blocks : Int32,
+) -> Int32 where {
+  proof_require: total_blocks > 0 &&
+  total_blocks <= 33554431 &&
+  block_idx >= 0 &&
+  block_idx < total_blocks &&
+  elem_off >= 0 &&
+  elem_off < 32,
+  proof_ensure: result => {
+    result >= 0 &&
+    result < total_blocks * 32 &&
+    result / 32 == block_idx &&
+    result % 32 == elem_off
+  },
+} {
+  block_idx * 32 + elem_off
+}
+
+///|
+pub fn pq_subspace_byte_len(
+  dim : Int32,
+  m_sub : Int32,
+) -> Int32 where {
+  proof_require: dim > 0 && m_sub > 0 && m_sub <= dim && dim % m_sub == 0,
+  proof_ensure: result => result > 0 && result <= dim && result * m_sub == dim,
+} {
+  dim / m_sub
 }

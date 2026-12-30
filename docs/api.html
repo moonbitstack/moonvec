@@ -592,6 +592,7 @@
 <li><a href="#api-moonvec-index-RaBitQIndex">RaBitQIndex</a></li>
 <li><a href="#api-moonvec-index-RaBitQIndex-add">&nbsp;&nbsp;RaBitQIndex::add</a></li>
 <li><a href="#api-moonvec-index-RaBitQIndex-build">&nbsp;&nbsp;RaBitQIndex::build</a></li>
+<li><a href="#api-moonvec-index-RaBitQIndex-decode">&nbsp;&nbsp;RaBitQIndex::decode</a></li>
 <li><a href="#api-moonvec-index-RaBitQIndex-encode">&nbsp;&nbsp;RaBitQIndex::encode</a></li>
 <li><a href="#api-moonvec-index-RaBitQIndex-estimate-dist-sq">&nbsp;&nbsp;RaBitQIndex::estimate_dist_sq</a></li>
 <li><a href="#api-moonvec-index-RaBitQIndex-len">&nbsp;&nbsp;RaBitQIndex::len</a></li>
@@ -602,6 +603,7 @@
 <li><a href="#api-moonvec-index-Vamana">Vamana</a></li>
 <li><a href="#api-moonvec-index-Vamana-add">&nbsp;&nbsp;Vamana::add</a></li>
 <li><a href="#api-moonvec-index-Vamana-build">&nbsp;&nbsp;Vamana::build</a></li>
+<li><a href="#api-moonvec-index-Vamana-decode">&nbsp;&nbsp;Vamana::decode</a></li>
 <li><a href="#api-moonvec-index-Vamana-encode">&nbsp;&nbsp;Vamana::encode</a></li>
 <li><a href="#api-moonvec-index-Vamana-len">&nbsp;&nbsp;Vamana::len</a></li>
 <li><a href="#api-moonvec-index-Vamana-new">&nbsp;&nbsp;Vamana::new</a></li>
@@ -3293,6 +3295,11 @@
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">RaBitQIndex::build</span>(<span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">Double</span>]], metric? : <span class="ty">Metric</span>, rerank_k? : <span class="ty">Int32</span>, seed? : <span class="ty">BytesView</span>) -&gt; <span class="ty">Self</span></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Array[Double]]</td><td></td></tr><tr><td>metric</td><td>Metric</td><td>optional</td></tr><tr><td>rerank_k</td><td>Int32</td><td>optional</td></tr><tr><td>seed</td><td>BytesView</td><td>optional</td></tr></tbody></table>
 </article>
+<article class="entry" id="api-moonvec-index-RaBitQIndex-decode">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">RaBitQIndex::decode</span>(<span class="ty">Bytes</span>, seed? : <span class="ty">BytesView</span>) -&gt; <span class="ty">Self</span>?</div>
+<div class="doc"><p>Deserializes a <code>RaBitQIndex</code> from bytes produced by <code>RaBitQIndex::encode</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Bytes</td><td></td></tr><tr><td>seed</td><td>BytesView</td><td>optional</td></tr></tbody></table>
+</article>
 <article class="entry" id="api-moonvec-index-RaBitQIndex-encode">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">RaBitQIndex::encode</span>(<span class="ty">Self</span>) -&gt; <span class="ty">Bytes</span></div>
 </article>
@@ -3343,6 +3350,11 @@
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">Vamana::build</span>(<span class="ty">Array</span>[<span class="ty">Array</span>[<span class="ty">Double</span>]], metric? : <span class="ty">Metric</span>, r? : <span class="ty">Int32</span>, l_build? : <span class="ty">Int32</span>, l_search? : <span class="ty">Int32</span>, alpha? : <span class="ty">Double</span>, seed? : <span class="ty">BytesView</span>) -&gt; <span class="ty">Self</span></div>
 <div class="doc"><p>Builds a <code>Vamana</code> index with two-pass alpha-RNG pruning (<code>1.0</code> then <code>alpha</code>).</p></div>
 <table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Array[Array[Double]]</td><td></td></tr><tr><td>metric</td><td>Metric</td><td>optional</td></tr><tr><td>r</td><td>Int32</td><td>optional</td></tr><tr><td>l_build</td><td>Int32</td><td>optional</td></tr><tr><td>l_search</td><td>Int32</td><td>optional</td></tr><tr><td>alpha</td><td>Double</td><td>optional</td></tr><tr><td>seed</td><td>BytesView</td><td>optional</td></tr></tbody></table>
+</article>
+<article class="entry" id="api-moonvec-index-Vamana-decode">
+<div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">Vamana::decode</span>(<span class="ty">Bytes</span>) -&gt; <span class="ty">Self</span>?</div>
+<div class="doc"><p>Deserializes a <code>Vamana</code> index from bytes produced by <code>Vamana::encode</code>.</p></div>
+<table class="params"><thead><tr><th>name</th><th>type</th><th></th></tr></thead><tbody><tr><td>—</td><td>Bytes</td><td></td></tr></tbody></table>
 </article>
 <article class="entry" id="api-moonvec-index-Vamana-encode">
 <div class="signature"><span class="kw">pub</span> <span class="kw">fn</span> <span class="nm">Vamana::encode</span>(<span class="ty">Self</span>) -&gt; <span class="ty">Bytes</span></div>

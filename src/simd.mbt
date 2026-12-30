@@ -67,19 +67,12 @@ fn exec_binary(
               ) {
               return
             }
-          Bf16 =>
-            if binary_vector_bf16(
-                op, ad, a, a_at, bd, b, b_at, od, out, out_at, len,
+          _ =>
+            if dispatch_binary_fp(
+                op, dtype, ad, a, a_at, bd, b, b_at, od, out, out_at, len,
               ) {
               return
             }
-          F16 =>
-            if binary_vector_f16(
-                op, ad, a, a_at, bd, b, b_at, od, out, out_at, len,
-              ) {
-              return
-            }
-          _ => ()
         }
       _ => ()
     }
@@ -133,15 +126,10 @@ fn exec_unary(
             if unary_vector_f32(op, ad, a, a_at, od, out, out_at, len) {
               return
             }
-          Bf16 =>
-            if unary_vector_bf16(op, ad, a, a_at, od, out, out_at, len) {
+          _ =>
+            if dispatch_unary_fp(op, dtype, ad, a, a_at, od, out, out_at, len) {
               return
             }
-          F16 =>
-            if unary_vector_f16(op, ad, a, a_at, od, out, out_at, len) {
-              return
-            }
-          _ => ()
         }
       _ => ()
     }
@@ -222,12 +210,16 @@ fn exec_reduce(
         }
       }
     (Sum, I64) =>
-      if a_step == 1 && len >= 8 && a.dtype() == I32 {
+      if a_step == 1 && len >= 8 {
         match a.raw_owned_bytes() {
           Some(ad) =>
-            return Signed(
-              reduce_sum_i32_to_i64(ad, a, a_at, len) + into.to_int64(),
-            )
+            if a.dtype() == I32 {
+              return Signed(
+                reduce_sum_i32_to_i64(ad, a, a_at, len) + into.to_int64(),
+              )
+            } else if a.dtype() == I64 {
+              return Signed(reduce_sum_i64(ad, a, a_at, len) + into.to_int64())
+            }
           None => ()
         }
       }

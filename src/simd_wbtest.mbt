@@ -3,7 +3,7 @@
 
 ///|
 test "simd binary and scalar reference agree across lengths 1..17" {
-  for dtype in [F64, F32, Bf16] {
+  for dtype in [F64, F32, Bf16, F16, F8E4M3, F8E5M2] {
     for len in 1..<18 {
       let a = Buffer::new(dtype~, len~)
       let b = Buffer::new(dtype~, len~)
@@ -26,7 +26,7 @@ test "simd binary and scalar reference agree across lengths 1..17" {
 
 ///|
 test "simd unary and reduce agree with scalar reference" {
-  for dtype in [F64, F32, Bf16] {
+  for dtype in [F64, F32, Bf16, F16, F8E4M3, F8E5M2] {
     for len in 1..<18 {
       let a = Buffer::new(dtype~, len~)
       let simd_out = Buffer::new(dtype~, len~)
@@ -41,11 +41,25 @@ test "simd unary and reduce agree with scalar reference" {
           assert_eq(simd_out.read(i), scalar_out.read(i))
         }
       }
-      if dtype != Bf16 {
+      if dtype == F64 || dtype == F32 {
         let r_simd = exec_reduce(Sum, dtype, a, 0, 1, len, Real(0.0)).to_double()
         let r_scalar = exec_reduce_scalar(Sum, dtype, a, 0, 1, len, Real(0.0)).to_double()
         assert_true((r_simd - r_scalar).abs() < 1.0e-12)
       }
     }
+  }
+}
+
+///|
+test "simd i64 sum reduction agrees with scalar reference" {
+  for len in 1..<18 {
+    let a = Buffer::new(dtype=I64, len~)
+    for i in 0..<len {
+      let sign = if i % 2 == 0 { 1L } else { -1L }
+      a.write(i, Signed(sign * (i.to_int64() + 1L) * 1000L))
+    }
+    let r_simd = exec_reduce(Sum, I64, a, 0, 1, len, Signed(7L)).to_int64()
+    let r_scalar = exec_reduce_scalar(Sum, I64, a, 0, 1, len, Signed(7L)).to_int64()
+    assert_eq(r_simd, r_scalar)
   }
 }

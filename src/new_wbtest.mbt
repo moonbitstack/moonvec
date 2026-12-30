@@ -155,6 +155,18 @@ test "mx array roundtrip and matmul_mx matches dequantized matmul" {
   let w_fp4 = MxArray::from_ndarray(w, format=MxFp4E2M1)
   assert_eq(w_fp4.block_count(), 2)
   assert_eq(w_fp4.to_ndarray().shape(), [8, 8])
+  for fmt in [MxFp8E5M2, MxFp6E3M2, MxFp6E2M3, MxInt8] {
+    let wf = MxArray::from_ndarray(w, format=fmt)
+    assert_eq(wf.block_count(), 2)
+    let wd = wf.to_ndarray()
+    assert_eq(wd.shape(), [8, 8])
+    let gf = matmul_mx(a, wf).to_doubles()
+    let wf_ref = matmul(a, wd).to_doubles()
+    for i = 0; i < gf.length(); i = i + 1 {
+      assert_true(!gf[i].is_nan() && !gf[i].is_inf())
+      assert_true((gf[i] - wf_ref[i]).abs() < 1.0e-3)
+    }
+  }
 }
 
 ///|
